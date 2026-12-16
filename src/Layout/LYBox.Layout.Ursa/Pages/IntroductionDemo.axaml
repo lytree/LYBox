@@ -5,6 +5,7 @@
     xmlns:converters="using:LYBox.Plugin.Shared.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:pages="using:LYBox.Layout.Ursa.Pages"
     xmlns:u="https://irihi.tech/ursa"
     xmlns:vm="using:LYBox.Layout.Core.ViewModels"
     x:CompileBindings="True"
@@ -18,16 +19,16 @@
 
     <UserControl.Resources>
         <converters:IconNameToPathConverter x:Key="IconConverter" />
-        <!-- 工具卡片模板：首页网格与「最近使用」复用 -->
+        <!-- 工具卡片模板：首页分组、扁平结果与「最近使用」共用。 -->
         <DataTemplate x:Key="ToolCardTemplate" x:DataType="vm:ToolItem">
             <Button
                 Classes="FluentToolCard"
-                Margin="0,0,16,16"
+                HorizontalAlignment="Stretch"
                 Command="{Binding NavigateCommand}"
                 CommandParameter="{Binding Key}"
-                ToolTip.Tip="{Binding Description}">
+                ToolTip.Tip="{Binding Description}"
+                AutomationProperties.Name="{Binding Name}">
                 <Grid ColumnDefinitions="Auto,*,Auto">
-                    <!-- 左侧图标方块 -->
                     <Border Grid.Column="0" Classes="FluentToolIconTile">
                         <PathIcon
                             Width="42" Height="42"
@@ -36,25 +37,30 @@
                             Data="{Binding IconName, Converter={StaticResource IconConverter}}"
                             Foreground="{DynamicResource FluentTextPrimaryBrush}" />
                     </Border>
-                    <!-- 中部：名称 + 描述 -->
                     <StackPanel
                         Grid.Column="1"
                         Margin="16,0,8,0"
                         Spacing="9"
                         VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Classes="FluentToolCardTitle" Text="{Binding Name}" />
-                            <u:Badge
-                                Classes="ToolStatus Light Primary"
-                                Header="{Binding Status}"
-                                IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                        </StackPanel>
+                        <TextBlock
+                            Classes="FluentToolCardTitle"
+                            Text="{Binding Name}"
+                            TextWrapping="Wrap"
+                            MaxLines="2"
+                            TextTrimming="CharacterEllipsis" />
                         <TextBlock
                             Classes="FluentToolCardDescription"
                             Text="{Binding Description}"
+                            TextWrapping="Wrap"
+                            MaxLines="3"
+                            TextTrimming="CharacterEllipsis"
                             IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <u:Badge
+                            Classes="ToolStatus Light Primary"
+                            HorizontalAlignment="Left"
+                            Header="{Binding Status}"
+                            IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
-                    <!-- 右上角「打开」指示（点击卡片即打开该工具） -->
                     <PathIcon
                         Grid.Column="2"
                         Width="12" Height="12"
@@ -72,13 +78,12 @@
         <Style Selector="u|Badge.ToolStatus">
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="HorizontalAlignment" Value="Left" />
-            <Setter Property="Margin" Value="8,0,0,0" />
             <Setter Property="Padding" Value="0" />
             <Setter Property="CornerRadius" Value="4" />
             <Setter Property="BadgeFontSize" Value="11" />
             <Setter Property="TextElement.FontWeight" Value="SemiBold" />
         </Style>
-        <!-- Ursa Badge 的胶囊内边距写在模板 Border 上，需按状态标签的紧凑尺寸覆写 -->
+        <!-- Ursa Badge 的胶囊内边距写在模板 Border 上，需按状态标签的紧凑尺寸覆写。 -->
         <Style Selector="u|Badge.ToolStatus /template/ Border#PART_BadgeContainer">
             <Setter Property="Padding" Value="6,1" />
             <Setter Property="MinWidth" Value="0" />
@@ -87,13 +92,14 @@
         <!-- 分类筛选标签（胶囊 chip） -->
         <Style Selector="ListBox.TagFilter">
             <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="0" />
         </Style>
         <Style Selector="ListBox.TagFilter ListBoxItem">
-            <Setter Property="Padding" Value="12,4" />
-            <Setter Property="MinHeight" Value="28" />
-            <Setter Property="Margin" Value="0,0,8,0" />
-            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="CornerRadius" Value="6" />
             <Setter Property="Background" Value="{DynamicResource FluentSubtleBrush}" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
@@ -105,138 +111,242 @@
             <Setter Property="TextBlock.Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
+        <Style Selector="TextBlock.HomeGroupCount">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource FluentTextSecondaryBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.HomeDiscoverLink">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Foreground" Value="{DynamicResource FluentTextSecondaryBrush}" />
+        </Style>
+        <Style Selector="Button.HomeDiscoverLink:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource FluentSubtleHoverBrush}" />
+        </Style>
     </UserControl.Styles>
 
-    <!-- 首页布局：顶部通栏 Hero（欢迎语 + 版本号），下方自适应列宽的工具卡片网格 -->
-    <Grid RowDefinitions="Auto,*">
-        <Border Grid.Row="0" Classes="FluentHeroBanner">
-            <Grid>
-                <!-- 装饰圆环：DevToys Hero 背景右上大圆环 + 右下实心圆，不参与命中测试 -->
-                <Canvas IsHitTestVisible="False">
-                    <Ellipse
-                        Width="260" Height="260"
-                        Canvas.Right="-52" Canvas.Top="-84"
-                        Stroke="{DynamicResource FluentHeroDecorationBrush}"
-                        StrokeThickness="28" />
-                    <Ellipse
-                        Width="112" Height="112"
-                        Canvas.Right="148" Canvas.Top="124"
-                        Fill="{DynamicResource FluentHeroDecorationBrush}" />
-                </Canvas>
-                <StackPanel VerticalAlignment="Center" Spacing="8">
-                    <TextBlock Classes="FluentHeroTitle" Text="{Binding WelcomeTitle}" />
-                    <TextBlock
-                        Classes="FluentHeroVersion"
-                        Text="{Binding VersionText}"
-                        IsVisible="{Binding VersionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                </StackPanel>
-            </Grid>
-        </Border>
+    <ScrollViewer
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto">
+        <StackPanel
+            Name="HomeContent"
+            Margin="{DynamicResource FluentHomePagePadding}"
+            Spacing="20"
+            SizeChanged="OnHomeContentSizeChanged">
+            <!-- 首页欢迎 Hero；分类目录保留紧凑标题与说明。 -->
+            <Border Classes="FluentHeroBanner" IsVisible="{Binding ShowWelcome}">
+                <Grid>
+                    <Canvas IsHitTestVisible="False">
+                        <Ellipse
+                            Width="260" Height="260"
+                            Canvas.Right="-52" Canvas.Top="-84"
+                            Stroke="{DynamicResource FluentHeroDecorationBrush}"
+                            StrokeThickness="28" />
+                        <Ellipse
+                            Width="112" Height="112"
+                            Canvas.Right="148" Canvas.Top="124"
+                            Fill="{DynamicResource FluentHeroDecorationBrush}" />
+                    </Canvas>
+                    <StackPanel VerticalAlignment="Center" Spacing="8">
+                        <TextBlock Classes="FluentHeroTitle" Text="{Binding WelcomeTitle}" />
+                        <TextBlock
+                            Classes="FluentHeroDescription"
+                            Text="{Binding WelcomeDescription}"
+                            TextWrapping="Wrap"
+                            MaxWidth="720" />
+                        <TextBlock
+                            Classes="FluentHeroVersion"
+                            Text="{Binding VersionText}"
+                            IsVisible="{Binding VersionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-        <Panel Grid.Row="1">
-            <!-- 空状态提示：未安装任何工具 -->
-            <TextBlock
-                IsVisible="{Binding HasNoTools}"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Margin="0,48"
-                FontSize="16"
-                Foreground="{DynamicResource FluentColorText2}"
-                Text="{DynamicResource HOME_NO_TOOLS}"
-                ZIndex="1" />
-            <!-- 空状态提示：搜索无结果 -->
-            <TextBlock
+            <!-- 分类目录页不使用大 Hero，避免挤占该组工具空间。 -->
+            <StackPanel Spacing="6" IsVisible="{Binding !ShowWelcome}">
+                <TextBlock Classes="FluentLargeTitle" Text="{Binding WelcomeTitle}" TextWrapping="Wrap" />
+                <TextBlock Classes="FluentPageDescription" Text="{Binding WelcomeDescription}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- 分类筛选 + 计数 + 清除筛选。 -->
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,-8">
+                <ListBox
+                    Grid.Column="0"
+                    Classes="TagFilter"
+                    ItemsSource="{Binding Categories}"
+                    SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                    IsVisible="{Binding ShowCategories}">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ToolCategoryItem">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{Binding Title}" />
+                                <TextBlock Opacity="0.7" Text="{Binding CountText}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <Button
+                    Grid.Column="1"
+                    Classes="FluentSubtle"
+                    VerticalAlignment="Center"
+                    Command="{Binding ClearFiltersCommand}"
+                    Content="{DynamicResource HOME_CLEAR_FILTERS}"
+                    IsVisible="{Binding HasActiveFilters}" />
+            </Grid>
+
+            <!-- 最近使用：仅首页、未筛选且有记录时展示。 -->
+            <StackPanel IsVisible="{Binding HasRecentTools}" Spacing="12">
+                <Grid ColumnDefinitions="Auto,*">
+                    <TextBlock Classes="FluentSectionHeaderCompact" Text="{DynamicResource HOME_RECENT_TOOLS}" />
+                    <Border
+                        Grid.Column="1"
+                        Height="1"
+                        Margin="20,0,0,0"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource FluentCardStrokeBrush}" />
+                </Grid>
+                <ItemsControl
+                    ItemsSource="{Binding RecentItems}"
+                    ItemTemplate="{StaticResource ToolCardTemplate}"
+                    HorizontalAlignment="Stretch">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <pages:ToolCardPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- 全部工具标题、计数与分隔线。 -->
+            <Grid
+                ColumnDefinitions="Auto,*,Auto,Auto"
+                ColumnSpacing="16"
+                IsVisible="{Binding ShowAllToolsHeader}">
+                <TextBlock Classes="FluentSectionHeaderCompact" Text="{Binding ToolsSectionTitle}" />
+                <Border
+                    Grid.Column="1"
+                    Height="1"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource FluentCardStrokeBrush}" />
+                <TextBlock
+                    Grid.Column="2"
+                    Classes="HomeGroupCount"
+                    Text="{Binding ToolCountText}" />
+                <Button
+                    Grid.Column="3"
+                    Classes="HomeDiscoverLink"
+                    Command="{Binding OpenPluginsCommand}"
+                    Content="{Binding DiscoverMoreText}"
+                    IsVisible="{Binding ShowDiscoverMore}" />
+            </Grid>
+
+            <!-- 未筛选：按父级分组，每组有标题、计数与独立卡片面板。 -->
+            <ItemsControl ItemsSource="{Binding ToolGroups}" IsVisible="{Binding ShowGroups}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ToolCatalogGroup">
+                        <StackPanel Spacing="12" Margin="0,0,0,20">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Classes="FluentGroupHeader" Text="{Binding Title}" />
+                                <TextBlock Classes="HomeGroupCount" Text="{Binding CountText}" />
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Tools}" ItemTemplate="{StaticResource ToolCardTemplate}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <pages:ToolCardPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- 搜索/分类筛选：扁平匹配结果，不插入分组标题。 -->
+            <ItemsControl
+                ItemsSource="{Binding FilteredItems}"
+                ItemTemplate="{StaticResource ToolCardTemplate}"
+                IsVisible="{Binding ShowFlatTools}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <pages:ToolCardPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+
+            <!-- 无工具：突出唯一的插件安装入口。 -->
+            <Border
+                Classes="FluentCard"
+                Padding="32"
+                HorizontalAlignment="Stretch"
+                IsVisible="{Binding HasNoTools}">
+                <StackPanel Spacing="14" HorizontalAlignment="Center" MaxWidth="520">
+                    <Border Classes="FluentEmptyStateIconHost">
+                        <PathIcon
+                            Width="32" Height="32"
+                            Data="{DynamicResource FluentAppsAddIn20Regular}"
+                            Foreground="{DynamicResource FluentAccentBrush}" />
+                    </Border>
+                    <TextBlock
+                        Classes="FluentSubtitle"
+                        FontSize="20"
+                        HorizontalAlignment="Center"
+                        TextAlignment="Center"
+                        Text="{Binding EmptyTitle}" />
+                    <TextBlock
+                        Classes="FluentPageDescription"
+                        HorizontalAlignment="Center"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap"
+                        Text="{Binding EmptyDescription}" />
+                    <Button
+                        Classes="FluentAccent"
+                        Margin="0,4,0,0"
+                        HorizontalAlignment="Center"
+                        Command="{Binding OpenPluginsCommand}"
+                        Content="{Binding EmptyActionText}" />
+                </StackPanel>
+            </Border>
+
+            <!-- 搜索无结果 / 分类筛选无结果：图标、说明与清除筛选操作。 -->
+            <StackPanel
                 IsVisible="{Binding HasNoResults}"
                 HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Margin="0,48"
-                FontSize="16"
-                Foreground="{DynamicResource FluentColorText2}"
-                Text="{DynamicResource SEARCH_NO_RESULTS}"
-                ZIndex="1" />
-            <ScrollViewer
-                HorizontalScrollBarVisibility="Disabled"
-                VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="24,20,8,8">
-                    <!-- 分类筛选 + 工具计数（分类数不足时只显示计数） -->
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,8,12">
-                        <ListBox
-                            Grid.Column="0"
-                            Classes="TagFilter"
-                            ItemsSource="{Binding Categories}"
-                            SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
-                            IsVisible="{Binding ShowCategories}">
-                            <ListBox.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel Orientation="Horizontal" />
-                                </ItemsPanelTemplate>
-                            </ListBox.ItemsPanel>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ToolCategoryItem">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <TextBlock Text="{Binding Title}" />
-                                        <TextBlock Foreground="{DynamicResource FluentColorText2}" Text="{Binding CountText}" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                        <StackPanel
-                            Grid.Column="1"
-                            Orientation="Horizontal"
-                            Spacing="8"
-                            VerticalAlignment="Center">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="12"
-                                Foreground="{DynamicResource FluentColorText2}"
-                                Text="{Binding ToolCountText}" />
-                            <Button
-                                Classes="FluentSubtle"
-                                Command="{Binding ClearFiltersCommand}"
-                                Content="{DynamicResource HOME_CLEAR_FILTERS}"
-                                IsVisible="{Binding HasActiveFilters}" />
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- 最近使用：仅首页、未筛选且有记录时展示 -->
-                    <StackPanel IsVisible="{Binding HasRecentTools}" Spacing="8" Margin="0,0,8,20">
-                        <TextBlock Classes="FluentSectionHeader" Text="{DynamicResource HOME_RECENT_TOOLS}" />
-                        <ItemsControl
-                            ItemsSource="{Binding RecentItems}"
-                            ItemTemplate="{StaticResource ToolCardTemplate}"
-                            HorizontalAlignment="Stretch"
-                            Background="Transparent">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <UniformGrid
-                                        x:DataType="vm:IntroductionDemoViewModel"
-                                        Columns="{Binding GridColumns}" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                    </StackPanel>
-
-                    <!-- 自适应列宽网格：列数按可用宽度与 330px 最小列宽推算（DevToys GridView ItemMinWidth=330）。
-                         卡片自身带 16px 右下外边距作为间距，
-                         外层右侧只留 8px，与左侧 24px 内边距合成 24px 视觉边距 -->
-                    <ItemsControl
-                        Name="ToolGrid"
-                        ItemsSource="{Binding FilteredItems}"
-                        ItemTemplate="{StaticResource ToolCardTemplate}"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Top"
-                        Background="Transparent"
-                        SizeChanged="OnToolGridSizeChanged">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid
-                                    x:DataType="vm:IntroductionDemoViewModel"
-                                    Columns="{Binding GridColumns}" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                </StackPanel>
-            </ScrollViewer>
-        </Panel>
-    </Grid>
+                Margin="0,36"
+                Spacing="12"
+                MaxWidth="520">
+                <Border Classes="FluentEmptyStateIconHost">
+                    <PathIcon
+                        Width="28" Height="28"
+                        Data="{DynamicResource FluentSearch20Regular}"
+                        Foreground="{DynamicResource FluentTextSecondaryBrush}" />
+                </Border>
+                <TextBlock
+                    Classes="FluentSubtitle"
+                    FontSize="18"
+                    HorizontalAlignment="Center"
+                    TextAlignment="Center"
+                    Text="{Binding EmptyTitle}" />
+                <TextBlock
+                    Classes="FluentPageDescription"
+                    HorizontalAlignment="Center"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap"
+                    Text="{Binding EmptyDescription}" />
+                <Button
+                    Classes="FluentStandard"
+                    HorizontalAlignment="Center"
+                    Command="{Binding ClearFiltersCommand}"
+                    Content="{Binding EmptyActionText}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

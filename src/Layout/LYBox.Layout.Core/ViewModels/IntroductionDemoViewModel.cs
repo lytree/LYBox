@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using LYBox.Layout.Core.Services;
@@ -58,35 +59,53 @@ public partial class IntroductionDemoViewModel : ObservableObject, IDisposable
     /// <summary>工具计数文案，形如「3 / 12 个工具」。</summary>
     [ObservableProperty] private string _toolCountText = string.Empty;
 
+    /// <summary>当前筛选结果；分组视图下它是各组工具的扁平合集。</summary>
+    [ObservableProperty] private IReadOnlyList<ToolItem> _filteredItems = [];
+
+    /// <summary>未搜索且未选择具体分类时的父级分组；筛选时为空并使用扁平列表。</summary>
+    public ObservableCollection<ToolCatalogGroup> ToolGroups { get; } = [];
+
+    [ObservableProperty] private bool _showGroups;
+    [ObservableProperty] private bool _showFlatTools;
+    [ObservableProperty] private bool _showAllToolsHeader;
+    [ObservableProperty] private bool _hasTools;
+    [ObservableProperty] private bool _hasVisibleTools;
+
     /// <summary>是否存在搜索关键字或分类筛选。</summary>
     public bool HasActiveFilters => !string.IsNullOrWhiteSpace(SearchText)
                                     || SelectedCategory?.GroupKey is not null;
 
-    /// <summary>
-    /// 首页工具卡片数据源（已过滤）。整体替换引用只触发一次 PropertyChanged，
-    /// 避免逐项增删导致网格反复重排。
-    /// </summary>
-    [ObservableProperty] private IReadOnlyList<ToolItem> _filteredItems = [];
-
-    /// <summary>头图主标题（欢迎语）。</summary>
+    /// <summary>头图主标题（欢迎语或分类名）。</summary>
     [ObservableProperty] private string? _welcomeTitle;
+
+    /// <summary>头图产品说明。</summary>
+    [ObservableProperty] private string? _welcomeDescription;
 
     /// <summary>头图版本后缀，形如 v2.3.0-preview.11。</summary>
     [ObservableProperty] private string? _versionText;
 
+    /// <summary>「全部工具」区块标题；分类目录页显示当前分类名。</summary>
+    [ObservableProperty] private string _toolsSectionTitle = string.Empty;
+
+    [ObservableProperty] private string _allToolsTitle = string.Empty;
+    [ObservableProperty] private string _discoverMoreText = string.Empty;
+    [ObservableProperty] private string _openPluginsText = string.Empty;
+
     [ObservableProperty] private string? _searchText;
 
-    /// <summary>搜索无结果（有搜索词但没有匹配项）。</summary>
     [ObservableProperty] private bool _hasNoResults;
-
-    /// <summary>未安装任何工具（没有搜索词且工具列表为空）。</summary>
     [ObservableProperty] private bool _hasNoTools;
+    [ObservableProperty] private bool _hasSearchNoResults;
+    [ObservableProperty] private bool _hasFilterNoResults;
+    [ObservableProperty] private string _emptyTitle = string.Empty;
+    [ObservableProperty] private string _emptyDescription = string.Empty;
+    [ObservableProperty] private string _emptyActionText = string.Empty;
+    [ObservableProperty] private bool _showEmptyState;
+    [ObservableProperty] private bool _showEmptyClearFiltersAction;
+    [ObservableProperty] private bool _showEmptyPluginAction;
 
-    /// <summary>
-    /// 工具卡片网格的列数。参考 DevToys GridView 的 ItemMinWidth=330：
-    /// 由页面按可用宽度推算后回写，宽度不足时自动降列。
-    /// </summary>
-    [ObservableProperty] private int _gridColumns = 3;
+    /// <summary>已有工具时只在区块标题旁提供紧凑入口，不重复大卡片。</summary>
+    [ObservableProperty] private bool _showDiscoverMore;
 
     public IntroductionDemoViewModel()
         : this(null)
@@ -100,19 +119,11 @@ public partial class IntroductionDemoViewModel : ObservableObject, IDisposable
         _navigationService = ServiceLocator.TryGetService<INavigationService>(out var nav) ? nav : null;
         if (_navigationService is not null)
             _navigationService.RecentNavigationsChanged += OnRecentNavigationsChanged;
+        if (_localizationService is not null)
+            _localizationService.CultureChanged += OnCultureChanged;
 
-        if (_groupKey is null)
-        {
-            WelcomeTitle = _localizationService?.GetString("HOME_WELCOME_TITLE", "Welcome to LYBox") ?? "Welcome to LYBox";
-            VersionText = HostVersion.DisplayText ?? string.Empty;
-        }
-        else
-        {
-            // 分类目录页把分组名作为横幅标题，不再重复展示应用版本
-            WelcomeTitle = ResolveGroupTitle(_groupKey);
-            VersionText = null;
-        }
-
+        VersionText = HostVersion.DisplayText ?? string.Empty;
+        RefreshLocalizedText();
         LoadTools();
         WeakReferenceMessenger.Default.Register<IntroductionDemoViewModel, string, string>(this, "SearchChanged", OnSearchChanged);
         WeakReferenceMessenger.Default.Register<IntroductionDemoViewModel, string, string>(this, "MenuChanged", OnMenuChanged);
@@ -120,9 +131,15 @@ public partial class IntroductionDemoViewModel : ObservableObject, IDisposable
 
     private void OnMenuChanged(IntroductionDemoViewModel recipient, string message)
     {
-        // 菜单结构/文案发生变化：重载工具并保留可用的筛选状态
+        // 菜单结构/文案发生变化：重载工具并保留可用的筛选状态。
         LoadTools();
-        RefreshGroupTitle();
+        RefreshLocalizedText();
+    }
+
+    private void OnCultureChanged(object? sender, CultureInfo culture)
+    {
+        if (!_disposed)
+            RefreshLocalizedText();
     }
 
     private void OnRecentNavigationsChanged(object? sender, EventArgs e)
@@ -136,6 +153,8 @@ public partial class IntroductionDemoViewModel : ObservableObject, IDisposable
         _disposed = true;
         if (_navigationService is not null)
             _navigationService.RecentNavigationsChanged -= OnRecentNavigationsChanged;
+        if (_localizationService is not null)
+            _localizationService.CultureChanged -= OnCultureChanged;
         WeakReferenceMessenger.Default.UnregisterAll(this);
     }
 
@@ -158,7 +177,7 @@ public partial class IntroductionDemoViewModel : ObservableObject, IDisposable
 
     partial void OnSearchTextChanged(string? value)
     {
-        ApplyFilter(value);
+        ApplyFilter();
         OnPropertyChanged(nameof(HasActiveFilters));
     }
 
@@ -168,80 +187,75 @@ public partial class IntroductionDemoViewModel : ObservableObject, IDisposable
             return;
 
         OnPropertyChanged(nameof(HasActiveFilters));
-        RefreshCategories();
-        ApplyFilter(SearchText);
+        ApplyFilter();
     }
 
     /// <summary>
-    /// 从菜单配置服务加载所有工具并拍平为单列表：首页网格不再按分组插入标题，
-    /// 分组名作为卡片的次级描述保留（插件未提供描述时的兜底）。
+    /// 从菜单配置服务加载所有工具并拍平为单列表。首页在未筛选时按父级分组，
+    /// 搜索或分类筛选时使用扁平结果；描述、状态与原导航 Key 均保留。
     /// </summary>
     private void LoadTools()
     {
         _allItems = [];
-        if (!ServiceLocator.TryGetService<IMenuConfigurationService>(out var menuConfig) || menuConfig is null)
+        if (ServiceLocator.TryGetService<IMenuConfigurationService>(out var menuConfig) && menuConfig is not null)
         {
-            ApplyFilter(SearchText);
-            return;
-        }
-
-        var navCmd = NavigateCommand;
-        foreach (var parent in menuConfig.GetMenuStructure())
-        {
-            if (parent.IsSeparator || string.IsNullOrEmpty(parent.Key)) continue;
-            // 分类目录页只收录该父级菜单下属的工具
-            if (_groupKey is not null && parent.Key != _groupKey) continue;
-
-            var category = ResolveHeader(parent.MenuHeader) ?? parent.Key ?? string.Empty;
-
-            // 一级条目若无子项（如「控件示例」），本身即一个可打开的页面，直接作为工具卡片展示；
-            // 首页自身（Introduction）排除，避免自引用。
-            if (parent.Children.Count == 0)
+            var navCmd = NavigateCommand;
+            foreach (var parent in menuConfig.GetMenuStructure())
             {
-                if (parent.Key != "Introduction")
+                if (parent.IsSeparator || string.IsNullOrEmpty(parent.Key)) continue;
+                // 分类目录页只收录该父级菜单下属的工具。
+                if (_groupKey is not null && parent.Key != _groupKey) continue;
+
+                var category = ResolveHeader(parent.MenuHeader) ?? parent.Key ?? string.Empty;
+
+                // 一级条目若无子项（如「控件示例」），本身即一个可打开的页面，直接作为工具卡片展示；
+                // 首页自身（Introduction）排除，避免自引用。
+                if (parent.Children.Count == 0)
                 {
+                    if (!string.IsNullOrEmpty(parent.Key) && parent.Key != "Introduction")
+                    {
+                        _allItems.Add(new ToolItem
+                        {
+                            Name = category,
+                            Key = parent.Key,
+                            GroupKey = parent.Key,
+                            Category = category,
+                            Description = string.IsNullOrWhiteSpace(parent.Description) ? null : parent.Description,
+                            IconName = string.IsNullOrWhiteSpace(parent.MenuIconName)
+                                ? FallbackIcons.For(parent.Key)
+                                : parent.MenuIconName,
+                            Status = parent.Status,
+                            NavigateCommand = navCmd
+                        });
+                    }
+                    continue;
+                }
+
+                foreach (var child in parent.Children)
+                {
+                    if (child.IsSeparator || string.IsNullOrEmpty(child.Key)) continue;
+                    var name = ResolveHeader(child.MenuHeader) ?? child.Key ?? string.Empty;
                     _allItems.Add(new ToolItem
                     {
-                        Name = category,
-                        Key = parent.Key,
+                        Name = name,
+                        Key = child.Key!,
                         GroupKey = parent.Key,
                         Category = category,
-                        // 叶子页面没有独立描述，标题已表达含义，不再重复同名文案
-                        Description = string.IsNullOrWhiteSpace(parent.Description) ? null : parent.Description,
-                        IconName = string.IsNullOrWhiteSpace(parent.MenuIconName)
-                            ? FallbackIcons.For(parent.Key)
-                            : parent.MenuIconName,
-                        Status = parent.Status,
+                        Description = !string.IsNullOrWhiteSpace(child.Description)
+                            ? child.Description
+                            : string.Equals(category, name, StringComparison.Ordinal) ? null : category,
+                        IconName = string.IsNullOrWhiteSpace(child.MenuIconName)
+                            ? FallbackIcons.For(child.Key)
+                            : child.MenuIconName,
+                        Status = child.Status,
                         NavigateCommand = navCmd
                     });
                 }
-                continue;
-            }
-
-            foreach (var child in parent.Children)
-            {
-                if (child.IsSeparator || string.IsNullOrEmpty(child.Key)) continue;
-                var name = ResolveHeader(child.MenuHeader) ?? child.Key ?? string.Empty;
-                _allItems.Add(new ToolItem
-                {
-                    Name = name,
-                    Key = child.Key!,
-                    GroupKey = parent.Key,
-                    Category = category,
-                    Description = !string.IsNullOrWhiteSpace(child.Description)
-                        ? child.Description
-                        : string.Equals(category, name, StringComparison.Ordinal) ? null : category,
-                    IconName = string.IsNullOrWhiteSpace(child.MenuIconName)
-                        ? FallbackIcons.For(child.Key)
-                        : child.MenuIconName,
-                    Status = child.Status,
-                    NavigateCommand = navCmd
-                });
             }
         }
 
         RefreshCategories();
-        ApplyFilter(SearchText);
+        ApplyFilter();
     }
 
     private string? ResolveHeader(string? header)
@@ -250,44 +264,59 @@ public partial class IntroductionDemoViewModel : ObservableObject, IDisposable
         return _localizationService?.GetString(header) ?? header;
     }
 
-    private void ApplyFilter(string? search)
+    private void ApplyFilter()
     {
-        // 分类筛选先于关键字：选中「全部」时 GroupKey 为 null，不额外过滤
-        IEnumerable<ToolItem> source = _allItems;
-        if (SelectedCategory?.GroupKey is { } groupKey)
-            source = source.Where(item => item.GroupKey == groupKey);
+        var snapshot = ToolCatalogLogic.Build(
+            _allItems,
+            SearchText,
+            SelectedCategory?.GroupKey,
+            groupWhenUnfiltered: ShowWelcome);
 
-        List<ToolItem> result;
-        if (string.IsNullOrWhiteSpace(search))
+        FilteredItems = snapshot.Items;
+        ToolGroups.Clear();
+        if (snapshot.IsGroupedView)
         {
-            result = source as List<ToolItem> ?? source.ToList();
-        }
-        else
-        {
-            var keyword = search.Trim();
-            result = [];
-            foreach (var item in source)
+            foreach (var group in snapshot.Groups)
             {
-                if (item.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-                    || item.Key.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-                    || item.Category.Contains(keyword, StringComparison.OrdinalIgnoreCase))
-                {
-                    result.Add(item);
-                }
+                group.CountText = Format("HOME_GROUP_COUNT", "{0} tools", group.Count);
+                ToolGroups.Add(group);
             }
         }
-        FilteredItems = result;
 
-        // 空状态区分两种语义：未装任何工具 vs. 筛选/搜索无匹配
-        var filtering = !string.IsNullOrWhiteSpace(search) || SelectedCategory?.GroupKey is not null;
-        HasNoResults = filtering && result.Count == 0;
-        HasNoTools = !filtering && result.Count == 0;
+        ShowGroups = ToolGroups.Count > 0;
+        ShowFlatTools = snapshot.Items.Count > 0 && !ShowGroups;
+        HasTools = snapshot.TotalCount > 0;
+        HasVisibleTools = snapshot.Items.Count > 0;
+        ShowAllToolsHeader = HasTools;
+        ShowDiscoverMore = ShowWelcome && HasTools && !HasActiveFilters;
 
-        ToolCountText = string.Format(
-            _localizationService?.GetString("HOME_TOOL_COUNT", "{0} / {1} 个工具") ?? "{0} / {1} 个工具",
-            result.Count,
-            _allItems.Count);
+        HasNoResults = snapshot.HasNoResults;
+        HasNoTools = snapshot.HasNoTools;
+        HasSearchNoResults = snapshot.HasSearchNoResults;
+        HasFilterNoResults = snapshot.HasFilterNoResults;
+        ShowEmptyState = snapshot.EmptyState != ToolCatalogEmptyState.None;
+        ShowEmptyClearFiltersAction = HasNoResults;
+        ShowEmptyPluginAction = HasNoTools;
 
+        EmptyTitle = HasNoTools
+            ? L("HOME_NO_TOOLS", "No tools installed yet")
+            : HasSearchNoResults
+                ? L("HOME_NO_SEARCH_RESULTS_TITLE", "No matching tools")
+                : L("HOME_FILTER_NO_RESULTS_TITLE", "No tools in this category");
+        EmptyDescription = HasNoTools
+            ? L("HOME_NO_TOOLS_DESCRIPTION", "Install a plugin to add your first tools. They will appear here automatically.")
+            : HasSearchNoResults
+                ? L("HOME_NO_SEARCH_RESULTS_DESCRIPTION", "Try another tool name, keyword or category.")
+                : L("HOME_FILTER_NO_RESULTS_DESCRIPTION", "This category has no tools matching the current filters. Clear them to see all tools.");
+        EmptyActionText = HasNoTools ? OpenPluginsText : L("HOME_CLEAR_FILTERS", "Clear filters");
+
+        ToolCountText = Format(
+            "HOME_TOOL_COUNT",
+            "{0} of {1} tools",
+            snapshot.Items.Count,
+            snapshot.TotalCount);
+
+        OnPropertyChanged(nameof(HasActiveFilters));
         RefreshRecentItems();
     }
 
@@ -297,27 +326,10 @@ public partial class IntroductionDemoViewModel : ObservableObject, IDisposable
     /// </summary>
     private void RefreshCategories()
     {
-        // 分类目录页本身已限定在一个分组内，不再提供分类筛选
-        if (!ShowWelcome)
-        {
-            _updatingCategories = true;
-            try
-            {
-                Categories.Clear();
-                ShowCategories = false;
-                SelectedCategory = null;
-            }
-            finally
-            {
-                _updatingCategories = false;
-            }
-            return;
-        }
-
         var previousGroupKey = SelectedCategory?.GroupKey;
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var titles = new Dictionary<string, string>(StringComparer.Ordinal);
         var order = new List<string>();
-        var counts = new Dictionary<string, int>();
-        var titles = new Dictionary<string, string>();
         foreach (var item in _allItems)
         {
             var key = item.GroupKey ?? string.Empty;
@@ -341,7 +353,7 @@ public partial class IntroductionDemoViewModel : ObservableObject, IDisposable
                 Categories.Add(new ToolCategoryItem
                 {
                     GroupKey = null,
-                    Title = _localizationService?.GetString("HOME_ALL_CATEGORIES", "All tools") ?? "All tools",
+                    Title = L("HOME_ALL_CATEGORIES", "All tools"),
                     Count = _allItems.Count
                 });
             }
@@ -357,8 +369,6 @@ public partial class IntroductionDemoViewModel : ObservableObject, IDisposable
             }
 
             ShowCategories = ShowWelcome && Categories.Count > 2;
-
-            // 重建后恢复原选中分类；原分类已消失时回退到「全部」
             SelectedCategory = previousGroupKey is null
                 ? Categories.FirstOrDefault()
                 : Categories.FirstOrDefault(category => category.GroupKey == previousGroupKey)
@@ -373,36 +383,51 @@ public partial class IntroductionDemoViewModel : ObservableObject, IDisposable
     /// <summary>刷新「最近使用」：仅首页且未筛选时展示，最多六项。</summary>
     private void RefreshRecentItems()
     {
-        if (!ShowWelcome || HasActiveFilters || _allItems.Count == 0)
+        if (!ShowWelcome || HasActiveFilters || _allItems.Count == 0 || _navigationService is null)
         {
             RecentItems = [];
             HasRecentTools = false;
             return;
         }
 
-        var items = new List<ToolItem>();
-        if (_navigationService is not null)
-        {
-            foreach (var key in _navigationService.GetRecentNavigationKeys())
-            {
-                var match = _allItems.FirstOrDefault(item => item.Key == key);
-                if (match is not null)
-                    items.Add(match);
-                if (items.Count >= 6)
-                    break;
-            }
-        }
-
-        RecentItems = items;
-        HasRecentTools = items.Count > 0;
+        RecentItems = ToolCatalogLogic.SelectRecent(
+            _allItems,
+            _navigationService.GetRecentNavigationKeys());
+        HasRecentTools = RecentItems.Count > 0;
     }
 
-    /// <summary>语言或菜单文案变化后刷新横幅标题。</summary>
-    private void RefreshGroupTitle()
+    private void RefreshLocalizedText()
     {
         WelcomeTitle = _groupKey is null
-            ? _localizationService?.GetString("HOME_WELCOME_TITLE", "Welcome to LYBox") ?? "Welcome to LYBox"
+            ? L("HOME_WELCOME_TITLE", "Welcome to LYBox")
             : ResolveGroupTitle(_groupKey);
+        WelcomeDescription = L(
+            "HOME_DESCRIPTION",
+            "Your everyday tools, together in one place. Discover, open and manage your extensions.");
+        AllToolsTitle = L("HOME_ALL_TOOLS_TITLE", "All tools");
+        ToolsSectionTitle = ShowWelcome ? AllToolsTitle : WelcomeTitle ?? string.Empty;
+        DiscoverMoreText = L("HOME_DISCOVER_MORE", "Discover more plugins");
+        OpenPluginsText = L("HOME_OPEN_PLUGIN_MANAGEMENT", "Open Plugin Management");
+
+        // 分类标题、计数、空状态与所有 VM 文案随语言/菜单变更整体刷新。
+        RefreshCategories();
+        ApplyFilter();
+    }
+
+    private string L(string key, string fallback)
+        => _localizationService?.GetString(key, fallback) ?? fallback;
+
+    private string Format(string key, string fallback, params object[] args)
+    {
+        var format = L(key, fallback);
+        try
+        {
+            return string.Format(CultureInfo.CurrentCulture, format, args);
+        }
+        catch (FormatException)
+        {
+            return string.Format(CultureInfo.CurrentCulture, fallback, args);
+        }
     }
 
     [RelayCommand]
@@ -410,6 +435,13 @@ public partial class IntroductionDemoViewModel : ObservableObject, IDisposable
     {
         SearchText = string.Empty;
         SelectedCategory = Categories.FirstOrDefault();
+        ApplyFilter();
+    }
+
+    [RelayCommand]
+    private void OpenPlugins()
+    {
+        WeakReferenceMessenger.Default.Send("PluginManagement", "JumpTo");
     }
 
     [RelayCommand]

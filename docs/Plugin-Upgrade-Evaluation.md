@@ -8,11 +8,14 @@
 
 **所有插件的可写数据均落在主体的 Data 根目录下：**
 
-| 平台    | 宿主 Data 根（默认）              | 环境变量覆盖                |
-| ----- | -------------------------- | --------------------- |
-| Windows | `%LOCALAPPDATA%/LYBox`     | `LYBOX_DATA_ROOT`      |
-| Linux | `~/.config/LYBox`          | `LYBOX_DATA_ROOT`      |
-| macOS | `~/Library/Application Support/LYBox`（XDG → `~/.config/LYBox`） | `LYBOX_DATA_ROOT` |
+| 场景/平台 | 宿主 Data 根（默认） | 覆盖 |
+| --- | --- | --- |
+| 发布布局（根启动器 + `bin/`） | `{LauncherRoot}/data` | `LYBOX_DATA_ROOT`、`LYBOX_PORTABLE=0` |
+| 开发输出 Windows | `%LOCALAPPDATA%/LYBox` | `LYBOX_DATA_ROOT`、`LYBOX_PORTABLE=1` |
+| 开发输出 Linux | `~/.config/LYBox` | 同上 |
+| 开发输出 macOS | `~/.config/LYBox` | 同上 |
+
+便携目录不可写时回退平台用户目录；显式 `LYBOX_DATA_ROOT` 不可写则在启动早期给出明确错误。受管插件安装目录为 `{DataRoot}/plugins`，旧 `{AppBaseDir}/plugins` 会在启动时补缺复制。
 
 目录结构：
 

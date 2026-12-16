@@ -25,6 +25,7 @@ internal static class Program
     private static Task<int> Main(string[] args)
     {
         ArgumentNullException.ThrowIfNull(args);
+        LYBox.Layout.Core.Services.ApplicationPaths.Initialize(System.Console.Error);
         var errorConsole = AnsiConsole.Create(new AnsiConsoleSettings
         {
             Out = new AnsiConsoleOutput(System.Console.Error)
@@ -34,6 +35,8 @@ internal static class Program
             startDesktop: null,
             errorConsole: errorConsole,
             standardOutput: System.Console.Out,
-            standardError: System.Console.Error).RunAsync(args);
+            standardError: System.Console.Error,
+            ensureDataMigration: migrate => LYBox.Layout.Core.Services.HostDataBootstrap.EnsureMigrated(migrate))
+        .RunAsync(args);
     }
 }

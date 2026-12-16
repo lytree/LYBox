@@ -223,7 +223,8 @@ Program.cs → App.Initialize()
 - 每个插件独立可收集 `AssemblyLoadContext`
 - 框架/共享程序集转发到默认上下文（排除清单见 `LYBox.Plugin.Shared.props/.targets`）
 - `GeneratePluginManifest` 自动生成 `plugin.json`
-- 发现：`{AppBaseDir}/plugins/` + `AVALONIA_EXTRA_PLUGINS_PATH`
+- 发现：`{DataRoot}/plugins/`（发布默认 `{LauncherRoot}/data/plugins/`，开发默认平台用户目录）+ `AVALONIA_EXTRA_PLUGINS_PATH`；旧 `{AppBaseDir}/plugins/` 启动时补缺迁移
+- 数据路径：`LYBOX_DATA_ROOT` 最高优先级；`LYBOX_PORTABLE=0|1` 显式控制便携模式；发布布局默认便携，开发输出默认用户目录；路径与迁移在插件发现和日志前初始化
 - 输出：`artifacts/publish/plugins/{Name}/publish/` + `artifacts/packages/plugins/{Name}-{Version}.zip`
 
 ---

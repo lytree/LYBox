@@ -544,6 +544,85 @@ public class WebViewIpcHostTests
         await Assert.That(transport.ExecutedScripts.Any(script => script.Contains("old-document"))).IsFalse();
     }
 
+    [Test]
+    public async Task CancelMessage_只取消指定调用_不影响其他并发调用()
+    {
+        var (host, transport) = Create();
+        var firstStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var secondStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var firstCancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        host.RegisterCommand("svc.cancel", async (args, cancellationToken) =>
+        {
+            var id = args[0].GetString();
+            if (id == "first")
+            {
+                firstStarted.TrySetResult();
+                try { await Task.Delay(Timeout.Infinite, cancellationToken); }
+                catch (OperationCanceledException) { firstCancelled.TrySetResult(); throw; }
+                return "unexpected";
+            }
+
+            secondStarted.TrySetResult();
+            await Task.Delay(50, cancellationToken);
+            return "second-result";
+        });
+
+        transport.SimulateFromScript("C" + JsonSerializer.Serialize(new CallMessage
+        {
+            Name = "svc.cancel",
+            Args = [JsonDocument.Parse("\"first\"").RootElement.Clone()],
+            CallbackId = "cancel-first"
+        }));
+        transport.SimulateFromScript("C" + JsonSerializer.Serialize(new CallMessage
+        {
+            Name = "svc.cancel",
+            Args = [JsonDocument.Parse("\"second\"").RootElement.Clone()],
+            CallbackId = "keep-second"
+        }));
+        await firstStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        await secondStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+
+        transport.SimulateFromScript("K" + JsonSerializer.Serialize(new CancelMessage { Id = "cancel-first" }));
+
+        await firstCancelled.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        await WaitForAsync(() => transport.ExecutedScripts.Any(script => script.Contains("keep-second")));
+        await Assert.That(transport.ExecutedScripts.Any(script => script.Contains("cancel-first") && script.Contains("resolve"))).IsFalse();
+    }
+
+    [Test]
+    public async Task ResetDocument_后新文档可复用相同调用ID_旧调用不回写()
+    {
+        var (host, transport) = Create();
+        var oldStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var oldCancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var newCalled = false;
+        host.RegisterCommand("svc.reuse", async (_, cancellationToken) =>
+        {
+            if (!oldStarted.Task.IsCompleted)
+            {
+                oldStarted.TrySetResult();
+                try { await Task.Delay(Timeout.Infinite, cancellationToken); }
+                catch (OperationCanceledException) { oldCancelled.TrySetResult(); throw; }
+            }
+
+            newCalled = true;
+            await Task.Yield();
+            return "new-document";
+        });
+
+        var call = "C" + JsonSerializer.Serialize(new CallMessage { Name = "svc.reuse", CallbackId = "same-id" });
+        transport.SimulateFromScript(call);
+        await oldStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        host.ResetDocument();
+        await oldCancelled.Task.WaitAsync(TimeSpan.FromSeconds(2));
+
+        transport.SimulateFromScript(call);
+        await WaitForAsync(() => transport.ExecutedScripts.Any(script => script.Contains("new-document")));
+
+        await Assert.That(newCalled).IsTrue();
+        await Assert.That(transport.ExecutedScripts.Count(script => script.Contains("same-id") && script.Contains("new-document"))).IsEqualTo(1);
+    }
+
     // —— 辅助 ——
 
     private static (WebViewIpcHost host, FakeTransport transport) Create()

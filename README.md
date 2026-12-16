@@ -194,8 +194,9 @@ Program.cs → App.Initialize()
 - 每个插件在独立的、可收集的 `AssemblyLoadContext` 中加载（`isCollectible=true`，运行时不调用 `Unload()`）
 - 框架/共享程序集转发到默认上下文（排除清单见 `LYBox.Plugin.Shared.props/.targets`）
 - 插件通过 `GeneratePluginManifest` 自动生成 `plugin.json`
-- 发现位置：`{AppBaseDir}/plugins/` 与 `AVALONIA_EXTRA_PLUGINS_PATH` 环境变量
-- 外部开发目录是只读的
+- 受管插件发现位置：`{DataRoot}/plugins/`；旧版 `{AppBaseDir}/plugins/` 与启动器旁 `plugins/` 会在启动时补缺迁移
+- 另扫描 `AVALONIA_EXTRA_PLUGINS_PATH` 环境变量；外部开发目录是只读的，不执行受管插件数据版本迁移
+- 发布布局默认 `{LauncherRoot}/data/`，开发输出默认平台用户目录；`LYBOX_DATA_ROOT` 优先级最高，`LYBOX_PORTABLE=0|1` 可显式关闭或启用便携模式
 
 ---
 
@@ -362,24 +363,23 @@ Windows 启动器带 `.exe` 后缀，Linux/macOS 无后缀。
 {AppDir}/
 ├── LYBox.Launcher.Desktop(.exe)              # 图形启动器
 ├── LYBox.Launcher.Console(.exe)              # 控制台启动器
-└── bin/                                      # 运行时与程序集（apphost 已改写为 bin/<name>.dll）
+├── data/                                     # 默认便携数据（数据库、设置、插件与日志）
+│   ├── appdata.db
+│   └── plugins/{PluginId}/
+├── shared/                                   # 自包含共享运行时（仅共享运行时发布）
+├── host/fxr/                                 # 对应 hostfxr
+└── bin/                                      # 程序集与依赖（apphost 已改写为 bin/<name>.dll）
     ├── LYBox.Launcher.Desktop.dll
     ├── LYBox.Launcher.Console.dll
-    ├── plugins/                              # 插件目录（AppContext.BaseDirectory）
-    │   ├── MyPlugin/
-    │   │   ├── MyPlugin.dll
-    │   │   ├── plugin.json
-    │   │   └── shared-assemblies.txt
-    │   └── AnotherPlugin/
     └── ...
 ```
 
 ### 安装插件
 
-**方式 A：解压 zip 到 bin/plugins 目录**
+**方式 A：解压 zip 到 `{DataRoot}/plugins` 目录**（发布版默认 `data/plugins`，开发版默认用户数据目录）
 
 ```powershell
-Expand-Archive .\LYBox.Plugin.Template-1.0.0.zip -DestinationPath .\bin\plugins\LYBox.Plugin.Template\
+Expand-Archive .\LYBox.Plugin.Template-1.0.0.zip -DestinationPath .\data\plugins\LYBox.Plugin.Template\
 ```
 
 **方式 B：通过 `AVALONIA_EXTRA_PLUGINS_PATH` 临时加载（开发期）**

@@ -198,17 +198,33 @@ Task("PackBin")
     .WithCriteria(c => buildContext.Target.HasFlag(BuildTarget.Bin))
     .Does(c =>
 {
-    // 统一发布目录：GUI 启动器（WinExe，LYBox.Launcher.Desktop）与控制台调试版（Exe，LYBox.Launcher.Console）
-    // 都发布到 HostPublishDir。两者共享大部分依赖，dotnet publish 会按文件归并，最终目录里同时包含两份可执行文件。
+    // 两个项目分别发布到独立目录，避免 Console 的项目引用在增量发布时清理 Desktop apphost；
+    // 随后再合并到 HostPublishDir，由 ApplyReleaseLayout 整理为根启动器 + bin/。
+    if (Directory.Exists(buildContext.HostPublishDir))
+        Directory.Delete(buildContext.HostPublishDir, recursive: true);
     c.EnsureDirectoryExists(buildContext.HostPublishDir);
+    var stagingRoot = Path.Combine(buildContext.LauncherPublishDir, ".staging",
+        buildContext.RuntimeIdentifier is { Length: > 0 } rid ? rid : "portable");
+    if (Directory.Exists(stagingRoot))
+        Directory.Delete(stagingRoot, recursive: true);
+    Directory.CreateDirectory(stagingRoot);
+    var desktopPublishDir = Path.Combine(stagingRoot, "desktop");
+    var consolePublishDir = Path.Combine(stagingRoot, "console");
+
+    var sharedRuntime = buildContext.UseSharedRuntime;
+    if (buildContext.SelfContained && string.IsNullOrEmpty(buildContext.RuntimeIdentifier))
+        throw new CakeException("--self-contained=true with shared runtime packaging requires --runtime-identifier=<rid>.");
+    if (sharedRuntime)
+        BuildTasks.StageSharedRuntime(buildContext);
 
     // GUI 启动器
     var settings = new DotNetPublishSettings
     {
         Configuration = buildContext.BuildConfiguration,
-        OutputDirectory = buildContext.HostPublishDir,
+        OutputDirectory = desktopPublishDir,
         NoRestore = true,
         NoBuild = true,
+        SelfContained = sharedRuntime ? false : buildContext.SelfContained,
     };
 
     if (!string.IsNullOrEmpty(buildContext.RuntimeIdentifier))
@@ -219,9 +235,17 @@ Task("PackBin")
         settings.NoRestore = false;
     }
 
-    if (buildContext.SelfContained)
+    if (sharedRuntime)
     {
-        settings.SelfContained = true;
+        settings.MSBuildSettings = buildContext.CreateHostMSBuildSettings();
+        BuildTasks.ConfigureSharedRuntimePublish(settings.MSBuildSettings, buildContext.RuntimeIdentifier);
+    }
+
+    if (!sharedRuntime && !buildContext.SelfContained)
+    {
+        settings.MSBuildSettings = buildContext.CreateHostMSBuildSettings();
+        // Satori GC 仅替换自包含 CoreCLR；框架依赖发布必须显式关闭，避免 SDK 按 RID 默认自包含校验失败。
+        settings.MSBuildSettings.WithProperty("UseSatoriGC", "false");
     }
 
     c.DotNetPublish(buildContext.LauncherProject, settings);
@@ -230,9 +254,10 @@ Task("PackBin")
     var consoleSettings = new DotNetPublishSettings
     {
         Configuration = buildContext.BuildConfiguration,
-        OutputDirectory = buildContext.HostPublishDir,
+        OutputDirectory = consolePublishDir,
         NoRestore = true,
         NoBuild = true,
+        SelfContained = sharedRuntime ? false : buildContext.SelfContained,
     };
 
     if (!string.IsNullOrEmpty(buildContext.RuntimeIdentifier))
@@ -242,12 +267,23 @@ Task("PackBin")
         consoleSettings.NoRestore = false;
     }
 
-    if (buildContext.SelfContained)
+    if (sharedRuntime)
     {
-        consoleSettings.SelfContained = true;
+        consoleSettings.MSBuildSettings = buildContext.CreateHostMSBuildSettings();
+        BuildTasks.ConfigureSharedRuntimePublish(consoleSettings.MSBuildSettings, buildContext.RuntimeIdentifier);
+    }
+
+    if (!sharedRuntime && !buildContext.SelfContained)
+    {
+        consoleSettings.MSBuildSettings = buildContext.CreateHostMSBuildSettings();
+        consoleSettings.MSBuildSettings.WithProperty("UseSatoriGC", "false");
     }
 
     c.DotNetPublish(buildContext.ConsoleProject, consoleSettings);
+
+    MergePublishDirectory(desktopPublishDir, buildContext.HostPublishDir);
+    MergePublishDirectory(consolePublishDir, buildContext.HostPublishDir);
+    Directory.Delete(stagingRoot, recursive: true);
 
     // 清理构建中间产物（.pdb / .xml），让最终发布目录只保留运行时必需文件。
     // .deps.json / .runtimeconfig.json 保留：apphost 启动必需，剥离将导致双击可执行文件无法启动。
@@ -283,6 +319,18 @@ RunTarget(target);
 //////////////////////////////////////////////////////////////////////
 // SUPPORTING TYPES
 //////////////////////////////////////////////////////////////////////
+
+static void MergePublishDirectory(string source, string destination)
+{
+    foreach (var directory in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
+        Directory.CreateDirectory(Path.Combine(destination, Path.GetRelativePath(source, directory)));
+    foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+    {
+        var target = Path.Combine(destination, Path.GetRelativePath(source, file));
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.Copy(file, target, overwrite: true);
+    }
+}
 
 [Flags]
 public enum BuildTarget
@@ -325,6 +373,7 @@ public class BuildContext
     public string RuntimeIdentifier { get; }
     public bool SelfContained { get; }
     public bool NoBuild { get; }
+    public bool UseSharedRuntime => SelfContained;
 
     public string RootDir { get; }
     public string ArtifactsDir { get; }
@@ -738,6 +787,62 @@ public static class BuildTasks
         context.Log.Information("NuGet packages pushed to: {0}", context.NuGetSource);
     }
 
+    public static void ConfigureSharedRuntimePublish(DotNetMSBuildSettings settings, string runtimeIdentifier)
+    {
+        var publishPlatform = runtimeIdentifier.StartsWith("win-", StringComparison.OrdinalIgnoreCase)
+            ? "windows"
+            : runtimeIdentifier.StartsWith("linux-", StringComparison.OrdinalIgnoreCase)
+                ? "linux"
+                : "macos";
+        settings.WithProperty("RuntimeIdentifier", runtimeIdentifier)
+            .WithProperty("PublishBuilding", "true")
+            .WithProperty("PublishPlatform", publishPlatform)
+            .WithProperty("SelfContained", "false")
+            // Satori 仅替换自包含 CoreCLR；共享运行时必须使用随包复制的原始 CoreCLR。
+            .WithProperty("UseSatoriGC", "false")
+            .WithProperty("UseAppHost", "true")
+            .WithProperty("AppHostDotNetSearch", "AppRelative")
+            // apphost 的托管入口位于 bin/，共享运行时根在启动器根目录，因此相对路径为 ..
+            .WithProperty("AppHostRelativeDotNet", "..");
+    }
+
+    public static void StageSharedRuntime(BuildContext context)
+    {
+        if (string.IsNullOrEmpty(context.RuntimeIdentifier))
+            throw new CakeException("RuntimeIdentifier is required to stage the shared runtime.");
+
+        var publishPlatform = context.RuntimeIdentifier.StartsWith("win-", StringComparison.OrdinalIgnoreCase)
+            ? "windows"
+            : context.RuntimeIdentifier.StartsWith("linux-", StringComparison.OrdinalIgnoreCase)
+                ? "linux"
+                : context.RuntimeIdentifier.StartsWith("osx-", StringComparison.OrdinalIgnoreCase)
+                    ? "macos"
+                    : throw new CakeException($"Cannot map RID '{context.RuntimeIdentifier}' to PublishPlatform.");
+
+        var targets = Path.Combine(context.RootDir, "build", "SharedRuntime.targets");
+        var arguments = new Cake.Core.IO.ProcessArgumentBuilder()
+            .Append("msbuild")
+            .AppendQuoted(context.ConsoleProject)
+            .Append("-nologo")
+            .Append("-target:LYBoxStageSharedRuntime")
+            .Append("-restore")
+            .AppendQuoted($"-property:Configuration={context.BuildConfiguration}")
+            .AppendQuoted($"-property:RuntimeIdentifier={context.RuntimeIdentifier}")
+            .AppendQuoted($"-property:PublishPlatform={publishPlatform}")
+            .Append("-property:PublishBuilding=true")
+            .Append("-property:SelfContained=true")
+            .AppendQuoted($"-property:LYBoxRuntimeOutput={context.HostPublishDir}")
+            .AppendQuoted($"-property:CustomAfterMicrosoftCommonTargets={targets}");
+
+        var exitCode = context.StartProcess("dotnet", new Cake.Core.IO.ProcessSettings
+        {
+            Arguments = arguments,
+            WorkingDirectory = new Cake.Core.IO.DirectoryPath(context.RootDir)
+        });
+        if (exitCode != 0)
+            throw new CakeException($"Failed to stage shared .NET runtime for {context.RuntimeIdentifier} ({exitCode}).");
+    }
+
     /// <summary>
     /// 清理宿主启动器统一发布目录中的构建中间产物。
     /// 当前移除 <c>*.pdb</c> 与 <c>*.xml</c>——它们是构建产物中的调试符号与 XML 文档，
@@ -811,7 +916,10 @@ public static class BuildTasks
         foreach (var entry in Directory.GetFileSystemEntries(root))
         {
             var name = Path.GetFileName(entry);
-            if (string.Equals(name, "bin", StringComparison.OrdinalIgnoreCase))
+            if (name.Equals("bin", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("shared", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("host", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("data", StringComparison.OrdinalIgnoreCase))
                 continue;
             if (launchers.Contains(name, StringComparer.OrdinalIgnoreCase))
                 continue;

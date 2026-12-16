@@ -127,7 +127,7 @@ internal sealed class PluginManifestCatalog
 
     public PluginManifestCatalog(string? pluginsDirectory = null)
     {
-        _pluginsDirectory = pluginsDirectory ?? Path.Combine(AppContext.BaseDirectory, "plugins");
+        _pluginsDirectory = pluginsDirectory ?? ApplicationPaths.Current.PluginsDirectory;
     }
 
     public PluginCatalogSnapshot Read()

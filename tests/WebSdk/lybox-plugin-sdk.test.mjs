@@ -35,6 +35,28 @@ test("browser SDK forwards variadic RPC arguments to the native bridge", async (
   delete globalThis.window;
 });
 
+test("browser SDK forwards timeout and AbortSignal to transport options", async () => {
+  const calls = [];
+  globalThis.window = createWindow();
+  window.__lybox = {
+    rpcWithOptions(method, args, options) {
+      calls.push({ method, args, options });
+      return Promise.resolve("ok");
+    },
+  };
+
+  const sdk = await import(`${sdkPath}?options=${Date.now()}`);
+  const controller = new AbortController();
+  assert.equal(await sdk.lyboxInvoke("Slow", { value: 1 }, { timeout: 1234, signal: controller.signal }), "ok");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].method, "Slow");
+  assert.deepEqual(calls[0].args, [{ value: 1 }]);
+  assert.equal(calls[0].options.timeout, 1234);
+  assert.equal(calls[0].options.signal, controller.signal);
+
+  delete globalThis.window;
+});
+
 test("browser SDK forwards variadic RPC arguments to local mocks", async () => {
   globalThis.window = createWindow();
   const sdk = await import(`${sdkPath}?mock=${Date.now()}`);

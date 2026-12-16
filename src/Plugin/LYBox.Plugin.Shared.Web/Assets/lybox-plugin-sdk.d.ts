@@ -27,6 +27,7 @@ export interface LyboxBridge {
     invoke<T = unknown>(method: string, payload?: unknown, options?: RpcInvokeOptions): Promise<T>;
     invokeLegacy(method: string, ...args: unknown[]): Promise<unknown>;
     rpc(method: string, ...args: unknown[]): Promise<unknown>;
+    rpcWithOptions?(method: string, args: unknown[], options?: RpcInvokeOptions): Promise<unknown>;
     on(event: string, cb: (data: unknown) => void): () => void;
     off(event: string, cb?: (data: unknown) => void): void;
     emit(event: string, data?: unknown): void;

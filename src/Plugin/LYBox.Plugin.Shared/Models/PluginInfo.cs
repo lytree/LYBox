@@ -75,6 +75,12 @@ public record PluginInfo
     public string DataDirectory { get; init; } = string.Empty;
 
     /// <summary>
+    /// 宿主已验证并持久化的数据目录名；为空表示兼容旧插件的 PluginId 默认目录。
+    /// 该值由数据迁移声明解析，不由第三方直接指定完整路径。
+    /// </summary>
+    public string? DataDirectoryName { get; init; }
+
+    /// <summary>
     /// 该插件支持的操作系统平台列表（来自 manifest）。null / 空 / 包含 "*" 表示无约束。
     /// 宿主 <see cref="LYBox.Plugin.Shared.Services.IPluginLoader"/> 在加载插件前与当前进程 OS 比对，
     /// 不在列表中时跳过加载并把 <see cref="State"/> 置为 <see cref="PluginState.Error"/>。

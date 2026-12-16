@@ -345,17 +345,14 @@ public partial class WebPluginView : UserControl
     }
 
     /// <summary>
-    /// 解析 WebView2 用户数据目录：优先 <c>%LOCALAPPDATA%\LYBox\WebView2</c>，
+    /// 解析 WebView2 用户数据目录：优先当前统一 <c>DataRoot/WebView2</c>（含便携根），
     /// 创建失败时回落 <c>%TEMP%\LYBox-WebView2</c>（同样确保目录已存在）。
     /// </summary>
-    private static string ResolveUserDataFolder()
+    internal static string ResolveUserDataFolder()
     {
         foreach (var root in new[]
                  {
-                     Path.Combine(
-                         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                         "LYBox",
-                         "WebView2"),
+                     Path.Combine(PathsReport.ResolveHostDataRoot(), "WebView2"),
                      Path.Combine(Path.GetTempPath(), "LYBox-WebView2"),
                  })
         {

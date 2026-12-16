@@ -42,13 +42,17 @@ dotnet run --project src/App/LYBox.Launcher.Console -- plugin run <name> [args..
 
 ## 3. 插件发现与目录
 
+数据根同时保存 `appdata.db`、`plugins/`、`logs/` 和各插件数据目录。旧用户目录或旧程序目录中的数据会在启动时以复制方式补缺迁移，冲突文件不会被覆盖，原来源保留。
+
 宿主扫描：
 
 | 来源 | 说明 |
 |---|---|
-| `{AppBaseDir}/plugins/` | 主加载目录（已安装插件） |
-| `AVALONIA_EXTRA_PLUGINS_PATH` 环境变量 | 追加的开发目录（开发期热加载调试） |
-| `LYBOX_DATA_ROOT` 环境变量 | 覆盖插件数据根目录 |
+| `{DataRoot}/plugins/` | 受管插件安装目录；发布版默认 `{LauncherRoot}/data/plugins/`，开发版默认平台用户数据目录 |
+| 旧版 `{AppBaseDir}/plugins/`、`{LauncherRoot}/plugins/` | 启动时补缺复制到受管目录，原目录保留；不覆盖冲突文件 |
+| `AVALONIA_EXTRA_PLUGINS_PATH` 环境变量 | 追加的只读开发目录，不执行受管插件数据版本迁移 |
+| `LYBOX_DATA_ROOT` 环境变量 | 最高优先级的数据根目录（数据库、插件、日志与插件数据） |
+| `LYBOX_PORTABLE=1/0` | 显式启用/关闭便携模式；未设置时发布布局默认启用、开发输出默认关闭 |
 
 每个插件目录至少包含：
 

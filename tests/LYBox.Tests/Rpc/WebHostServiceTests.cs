@@ -74,6 +74,52 @@ public class WebHostServiceTests
         }
     }
 
+    [Test]
+    public async Task HttpRpc_客户端中止请求_取消令牌传递到命令()
+    {
+        var root = Directory.CreateTempSubdirectory("lybox-webhost-abort-");
+        await using var host = new WebHostService();
+        var commandStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var commandCancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        try
+        {
+            host.MapPluginRoot("plugin-a", root.FullName);
+            host.RegisterRpcHandler("plugin-a", "wait", async (_, cancellationToken) =>
+            {
+                commandStarted.SetResult();
+                try { await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken); }
+                catch (OperationCanceledException)
+                {
+                    commandCancelled.SetResult();
+                    throw;
+                }
+                return "unreachable";
+            });
+            await host.StartAsync();
+
+            var session = host.CreateSession("plugin-a");
+            using var client = new HttpClient { BaseAddress = new Uri(host.BaseUrl) };
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/__bridge/plugin-a/rpc")
+            {
+                Content = JsonContent.Create(new { name = "wait", args = Array.Empty<object>() })
+            };
+            request.Headers.TryAddWithoutValidation("X-LYBox-Session", session);
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var responseTask = client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            await commandStarted.Task.WaitAsync(timeout.Token);
+            client.CancelPendingRequests();
+            try { await responseTask.WaitAsync(timeout.Token); }
+            catch (OperationCanceledException) { /* 客户端中止是预期结果。 */ }
+
+            await commandCancelled.Task.WaitAsync(timeout.Token);
+            await Assert.That(commandCancelled.Task.IsCompleted).IsTrue();
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
     private static HttpRequestMessage CreateRpcRequest(string pluginId, string session)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, $"/__bridge/{pluginId}/rpc")

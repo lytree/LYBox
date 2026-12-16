@@ -1,0 +1,35 @@
+<Project>
+  <Target Name="LYBoxStageSharedRuntime" DependsOnTargets="ResolveTargetingPackAssets">
+    <ItemGroup>
+      <LYBoxUnusedRuntimePack Include="@(ResolvedRuntimePack)" />
+      <LYBoxUnusedRuntimePack Remove="@(RuntimeFramework)" MatchOnMetadata="FrameworkName" />
+      <LYBoxRuntimePack Include="@(ResolvedRuntimePack)" Exclude="@(LYBoxUnusedRuntimePack)" />
+    </ItemGroup>
+    <Error Condition="'@(LYBoxRuntimePack)' == ''" Text="No .NET runtime packs were resolved for $(RuntimeIdentifier)." />
+    <MSBuild Projects="$(MSBuildProjectFullPath)"
+             Targets="LYBoxCopyRuntimePack"
+             Properties="LYBoxRuntimePack=%(LYBoxRuntimePack.PackageDirectory);LYBoxFramework=%(LYBoxRuntimePack.FrameworkName);LYBoxRuntimeVersion=%(LYBoxRuntimePack.NuGetPackageVersion);LYBoxPackRid=%(LYBoxRuntimePack.RuntimeIdentifier)" />
+  </Target>
+
+  <Target Name="LYBoxCopyRuntimePack">
+    <PropertyGroup>
+      <RuntimePackPayload>$(LYBoxRuntimePack)/runtimes/$(LYBoxPackRid)</RuntimePackPayload>
+      <RuntimePackFramework>net$(_TargetFrameworkVersionWithoutV)</RuntimePackFramework>
+      <SharedFrameworkPath>$(LYBoxRuntimeOutput)/shared/$(LYBoxFramework)/$(LYBoxRuntimeVersion)</SharedFrameworkPath>
+    </PropertyGroup>
+    <ItemGroup>
+      <LYBoxHostFxr Include="$(RuntimePackPayload)/native/hostfxr.*;$(RuntimePackPayload)/native/libhostfxr.*"
+                    Condition="'$(LYBoxFramework)' == 'Microsoft.NETCore.App'" />
+      <LYBoxFrameworkPayload Include="$(RuntimePackPayload)/native/*;$(RuntimePackPayload)/lib/$(RuntimePackFramework)/**/*"
+                             Exclude="@(LYBoxHostFxr)" />
+    </ItemGroup>
+    <Error Condition="'$(LYBoxRuntimePack)' == '' or '@(LYBoxFrameworkPayload)' == ''"
+           Text="Runtime pack $(LYBoxFramework) $(LYBoxRuntimeVersion) for $(LYBoxPackRid) is missing. Restore runtime packs before packaging." />
+    <Error Condition="'$(LYBoxFramework)' == 'Microsoft.NETCore.App' and '@(LYBoxHostFxr)' == ''"
+           Text="hostfxr is missing from the .NET runtime pack for $(LYBoxPackRid)." />
+    <Copy SourceFiles="@(LYBoxFrameworkPayload)"
+          DestinationFiles="@(LYBoxFrameworkPayload->'$(SharedFrameworkPath)/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(LYBoxHostFxr)"
+          DestinationFolder="$(LYBoxRuntimeOutput)/host/fxr/$(LYBoxRuntimeVersion)" />
+  </Target>
+</Project>

@@ -179,6 +179,31 @@
         <Setter Property="Foreground" Value="{DynamicResource FluentColorText2}" />
     </Style>
 
+    <!-- 首页紧凑区块标题（与计数、分隔线同一基线）。 -->
+    <Style Selector="TextBlock.FluentSectionHeaderCompact">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource FluentColorText0}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- 父级分组标题；组计数由页面使用较弱的 12px 样式。 -->
+    <Style Selector="TextBlock.FluentGroupHeader">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource FluentColorText1}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- 首页空状态图形底座，仅使用主题画刷。 -->
+    <Style Selector="Border.FluentEmptyStateIconHost">
+        <Setter Property="Width" Value="64" />
+        <Setter Property="Height" Value="64" />
+        <Setter Property="CornerRadius" Value="32" />
+        <Setter Property="Background" Value="{DynamicResource FluentIconSurfaceBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
     <!-- 卡片标题 — 16px SemiBold -->
     <Style Selector="TextBlock.FluentSubtitle">
         <Setter Property="FontSize" Value="16" />
@@ -335,8 +360,8 @@
         <Setter Property="Background" Value="{DynamicResource FluentHeroBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="28,20" />
-        <Setter Property="Height" Value="176" />
+        <Setter Property="Padding" Value="28,24" />
+        <Setter Property="MinHeight" Value="164" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="ClipToBounds" Value="True" />
     </Style>
@@ -346,6 +371,13 @@
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource FluentHeroTextPrimaryBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <!-- 头图说明：允许窄窗换行，不使用固定高度裁切。 -->
+    <Style Selector="TextBlock.FluentHeroDescription">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineHeight" Value="21" />
+        <Setter Property="Foreground" Value="{DynamicResource FluentHeroTextSecondaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <!-- 头图版本后缀 — 位于欢迎语下方，与副标题同列 -->
@@ -361,10 +393,9 @@
         <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="20" />
-        <Setter Property="Height" Value="134" />
-        <!-- 卡片必须撑满所在网格列：UniformGrid 给的是单元格尺寸，
-             卡片自身不拉伸就会按内容宽度收缩（表现为卡片挤在列左侧）。 -->
+        <Setter Property="Padding" Value="18,16" />
+        <Setter Property="MinHeight" Value="118" />
+        <!-- 高度由内容与所在行决定；长描述/状态徽标不使用固定高度裁切。 -->
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -388,10 +419,10 @@
         <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokePointeroverBrush}" />
     </Style>
 
-    <!-- 工具卡片左侧图标方块（DevToys 工具卡片图标瓦片 72x72，内含 42px 图标） -->
+    <!-- 工具卡片左侧图标方块；尺寸适度收敛，给描述与状态留出空间。 -->
     <Style Selector="Border.FluentToolIconTile">
-        <Setter Property="Width" Value="72" />
-        <Setter Property="Height" Value="72" />
+        <Setter Property="Width" Value="56" />
+        <Setter Property="Height" Value="56" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Background" Value="{DynamicResource FluentIconSurfaceBrush}" />
         <Setter Property="VerticalAlignment" Value="Center" />
@@ -592,10 +623,10 @@
     <Style Selector="u|NavMenuItem:selected /template/ Border#PART_SelectionIndicator">
         <Setter Property="IsVisible" Value="True" />
     </Style>
-    <!-- 选中指示条规格：2x16 圆角强调色（与页脚入口手绘指示条一致），
+    <!-- 选中指示条规格：1x16 圆角强调色（与参考导航一致），
          覆盖 Ursa 模板默认的较宽竖条，避免视觉上过厚 -->
     <Style Selector="u|NavMenuItem /template/ Border#PART_SelectionIndicator">
-        <Setter Property="Width" Value="2" />
+        <Setter Property="Width" Value="1" />
         <Setter Property="Height" Value="16" />
         <Setter Property="CornerRadius" Value="1" />
         <Setter Property="VerticalAlignment" Value="Center" />

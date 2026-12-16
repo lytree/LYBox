@@ -19,6 +19,13 @@ public class PluginManifest
     public List<string>? SharedAssemblies { get; set; }
 
     public string? State { get; set; }
+
+    /// <summary>最近一次宿主加载/初始化错误；仅用于诊断和启动重试判断。</summary>
+    public string? ErrorMessage { get; set; }
+
+    /// <summary>宿主运行期记录的安全数据目录名，供下次启动和卸载使用；不是作者构建期声明。</summary>
+    public string? DataDirectoryName { get; set; }
+
     public DateTime? InstallTime { get; set; }
     public bool IsBuiltIn { get; set; }
 

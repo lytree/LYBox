@@ -65,7 +65,7 @@
     return '/__bridge/' + encodeURIComponent(runtimePluginId || 'mock-plugin') + '/' + action;
   }
 
-  function send(body) {
+  function send(body, options) {
     if (isWebView) {
       invokeCSharpAction(body);
     } else {
@@ -73,7 +73,7 @@
       var prefix = body[0];
       var payload = body.substring(1);
       if (prefix === 'C') {
-        httpRpc(payload);
+        httpRpc(payload, options);
       } else if (prefix === 'E') {
         // 事件 emit 走 POST /__bridge/{pluginId}/emit（浏览器模式一般用不到，保留通道）
         fetch(bridge('emit'), { method: 'POST', headers: httpHeaders(), body: payload })['catch'](function (e) { console.error('[__lybox] HTTP emit 失败', e); });
@@ -85,13 +85,14 @@
 
   // HTTP RPC：POST /__bridge/{pluginId}/rpc，body = {name, args, callbackId}
   // 响应 {result: ...} 或 {error: "..."}
-  function httpRpc(payload) {
+  function httpRpc(payload, options) {
     var msg;
     try { msg = JSON.parse(payload); } catch (e) { return; }
     fetch(bridge('rpc'), {
       method: 'POST',
       headers: httpHeaders(),
-      body: JSON.stringify(msg)
+      body: JSON.stringify(msg),
+      signal: options && options.signal
     }).then(function (r) { return r.json(); })
       .then(function (r) {
         resolve(
@@ -123,6 +124,10 @@
     }, options);
   }
 
+  function rpcWithOptions(name, args, options) {
+    return createInvocation(name, { name: name, args: args }, options);
+  }
+
   // Legacy positional arguments API.
   function invokeLegacy(name) {
     var args = Array.prototype.slice.call(arguments, 1);
@@ -134,7 +139,19 @@
       var id = name + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
       var timeoutId = null;
       var abortHandler = null;
+      var controller = typeof AbortController === 'function' ? new AbortController() : null;
+      var settled = false;
+      var notifyHostCancellation = function () {
+        if (!isWebView) {
+          if (controller) controller.abort();
+          return;
+        }
+        try {
+          send('K' + JSON.stringify({ id: id, callbackId: id, pluginId: runtimePluginId }));
+        } catch (e) { /* 页面销毁时取消通知可忽略。 */ }
+      };
       var finish = function () {
+        settled = true;
         if (timeoutId !== null) clearTimeout(timeoutId);
         if (options && options.signal && abortHandler)
           options.signal.removeEventListener('abort', abortHandler);
@@ -143,19 +160,26 @@
 
       if (options && Number.isFinite(options.timeout) && options.timeout > 0) {
         timeoutId = setTimeout(function () {
+          if (settled) return;
           callbacks.delete(id);
+          notifyHostCancellation();
           finish();
           reject(toError({ code: 'timeout', message: 'RPC call timed out.' }));
         }, options.timeout);
       }
       if (options && options.signal) {
         abortHandler = function () {
+          if (settled) return;
           callbacks.delete(id);
+          notifyHostCancellation();
           finish();
           reject(toError({ code: 'cancelled', message: 'RPC call was cancelled.' }));
         };
         if (options.signal.aborted) {
-          abortHandler();
+          // 尚未登记到宿主，不能发送 K；否则可能误取消其他文档/调用。
+          callbacks.delete(id);
+          finish();
+          reject(toError({ code: 'cancelled', message: 'RPC call was cancelled.' }));
           return;
         }
         options.signal.addEventListener('abort', abortHandler, { once: true });
@@ -163,7 +187,7 @@
 
       message.id = id;
       message.callbackId = id;
-      send('C' + JSON.stringify(message));
+      send('C' + JSON.stringify(message), { signal: controller ? controller.signal : null });
     });
   }
 
@@ -285,6 +309,7 @@
   window.__lybox = {
     invoke: invoke,
     rpc: invokeLegacy,
+    rpcWithOptions: rpcWithOptions,
     invokeLegacy: invokeLegacy,
     resolve: resolve,
     on: on,

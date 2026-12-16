@@ -132,6 +132,9 @@ public partial class App : Application
         WebPluginView.ShowDevelopmentToolbar = Program.WebDev;
 #endif
 
+        // 在插件发现和 EF Migrate 之前完成旧数据补缺与设置合并。
+        HostDataBootstrap.EnsureMigrated(message => Console.Error.WriteLine($"[LYBox.Data] {message}"));
+
         var services = new ServiceCollection();
         services.AddAvaloniaServices();
         // 注册 Ursa 宿主层服务：NavigationService / MenuConfigurationService / LocalizationService
@@ -145,7 +148,8 @@ public partial class App : Application
         // 阶段2：调用插件 InitializeAsync(IServiceCollection)，注册 DI 服务
         await pluginLoader.InitializeAllPluginsAsync(services);
 
-        // 统一注入：将提前实例化的 pluginLoader 注册到 DI（避免双重注册产生孤立实例）
+        // 统一注入：将提前实例化的 pluginLoader 及其目录映射注册到 DI（避免孤立实例）
+        services.AddSingleton(pluginLoader.DataDirectoryMap);
         services.AddSingleton<PluginLoader>(pluginLoader);
         services.AddSingleton<IPluginLoader>(pluginLoader);
 

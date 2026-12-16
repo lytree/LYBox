@@ -5,6 +5,7 @@ using LYBox.Layout.Core.Data;
 using LYBox.Layout.Core.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Serilog.Extensions.Logging;
 
@@ -20,7 +21,8 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddAvaloniaServices(this IServiceCollection services)
     {
-        var logPath = Path.Combine(AppContext.BaseDirectory, WellKnownPaths.LogsSubDir);
+        var paths = ApplicationPaths.Current;
+        var logPath = paths.LogsDirectory;
         Directory.CreateDirectory(logPath);
 
         services.AddLogging(builder =>
@@ -67,17 +69,19 @@ public static class ServiceCollectionExtensions
 
         services.AddDbContextFactory<AppDbContext>(options =>
         {
-            // 宿主共享数据库统一放在 Data/ 根目录下，与各插件数据并列：
-            //   %LOCALAPPDATA%/LYBox/appdata.db
-            // 历史版本曾位于 AppContext.BaseDirectory（启动器根目录），会因自包含发布/只读权限失败。
-            var hostDataRoot = PluginDataDirectoryProvider.ResolveHostDataRoot();
+            // 宿主共享数据库与各插件数据统一位于 ApplicationPaths.DataRoot。
+            var hostDataRoot = ApplicationPaths.Current.DataRoot;
             Directory.CreateDirectory(hostDataRoot);
             var dbPath = Path.Combine(hostDataRoot, WellKnownPaths.HostDatabaseFileName);
             options.UseSqlite($"Data Source={dbPath}");
         });
 
-        // 插件数据目录提供者:必须在 db factory 之后注册,便于其他服务解析它。
-        services.AddSingleton<IPluginDataDirectoryProvider, PluginDataDirectoryProvider>();
+        // 插件数据目录映射由提前创建的 PluginLoader 更新；provider 与 loader 共用同一实例。
+        services.TryAddSingleton<PluginDataDirectoryMap>();
+        services.AddSingleton<IPluginDataDirectoryProvider>(serviceProvider =>
+            new PluginDataDirectoryProvider(
+                ApplicationPaths.Current.DataRoot,
+                serviceProvider.GetRequiredService<PluginDataDirectoryMap>()));
 
         // 跨平台 / 用户目录画像:供插件读取 UserHome / Downloads / Documents / IsPortableMode。
         services.AddSingleton<IRuntimeProfile, RuntimeProfile>();

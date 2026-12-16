@@ -24,6 +24,7 @@ internal sealed class ConsoleCommandRuntime
     private readonly string? _pluginsDirectory;
     private readonly PluginCliHostFactory _createPluginHost;
     private readonly PluginManagementServiceFactory _createPluginManagementService;
+    private readonly Action<Action<string>> _ensureDataMigration;
     private IPluginManagementService? _pluginManagementService;
 
     public ConsoleCommandRuntime(
@@ -34,7 +35,8 @@ internal sealed class ConsoleCommandRuntime
         Action<string[]> startDesktop,
         string? pluginsDirectory,
         PluginCliHostFactory createPluginHost,
-        PluginManagementServiceFactory createPluginManagementService)
+        PluginManagementServiceFactory createPluginManagementService,
+        Action<Action<string>>? ensureDataMigration = null)
     {
         _console = console;
         _errorConsole = errorConsole;
@@ -44,6 +46,7 @@ internal sealed class ConsoleCommandRuntime
         _pluginsDirectory = pluginsDirectory;
         _createPluginHost = createPluginHost;
         _createPluginManagementService = createPluginManagementService;
+        _ensureDataMigration = ensureDataMigration ?? (_ => { });
     }
 
     public async Task<int> RunAsync(string[] args)
@@ -69,6 +72,7 @@ internal sealed class ConsoleCommandRuntime
             if (pluginInvocation is null)
                 return await InvokeAsync(bootstrapResult).ConfigureAwait(false);
 
+            _ensureDataMigration(message => output.WriteDiagnostic(message));
             var catalog = new PluginManifestCatalog(_pluginsDirectory).Read();
             var target = pluginInvocation.Route == PluginInvocationRoute.Explicit
                 ? catalog.ResolveExact(pluginInvocation.Target)
@@ -206,6 +210,7 @@ internal sealed class ConsoleCommandRuntime
     private IPluginManagementService GetPluginManagementService(
         CancellationToken cancellationToken)
     {
+        _ensureDataMigration(message => _standardError.WriteLine(message));
         _pluginManagementService ??= _createPluginManagementService(
                 _pluginsDirectory,
                 cancellationToken);

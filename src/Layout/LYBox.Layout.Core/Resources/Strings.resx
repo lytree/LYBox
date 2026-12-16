@@ -407,6 +407,36 @@
   <data name="HOME_TOOL_COUNT" xml:space="preserve">
     <value>{0} of {1} tools</value>
   </data>
+  <data name="HOME_DESCRIPTION" xml:space="preserve">
+    <value>Your everyday tools, together in one place. Discover, open and manage your extensions.</value>
+  </data>
+  <data name="HOME_ALL_TOOLS_TITLE" xml:space="preserve">
+    <value>All tools</value>
+  </data>
+  <data name="HOME_GROUP_COUNT" xml:space="preserve">
+    <value>{0} tools</value>
+  </data>
+  <data name="HOME_NO_TOOLS_DESCRIPTION" xml:space="preserve">
+    <value>Install a plugin to add your first tools. They will appear here automatically.</value>
+  </data>
+  <data name="HOME_NO_SEARCH_RESULTS_TITLE" xml:space="preserve">
+    <value>No matching tools</value>
+  </data>
+  <data name="HOME_NO_SEARCH_RESULTS_DESCRIPTION" xml:space="preserve">
+    <value>Try another tool name, keyword or category.</value>
+  </data>
+  <data name="HOME_FILTER_NO_RESULTS_TITLE" xml:space="preserve">
+    <value>No tools in this category</value>
+  </data>
+  <data name="HOME_FILTER_NO_RESULTS_DESCRIPTION" xml:space="preserve">
+    <value>No tools match the current category and filters. Clear them to see all tools.</value>
+  </data>
+  <data name="HOME_OPEN_PLUGIN_MANAGEMENT" xml:space="preserve">
+    <value>Open Plugin Management</value>
+  </data>
+  <data name="HOME_DISCOVER_MORE" xml:space="preserve">
+    <value>Discover more plugins</value>
+  </data>
   <data name="WINDOW_TITLE" xml:space="preserve"><value>LYBox</value></data>
   <data name="SPLASH_STARTING" xml:space="preserve">
     <value>Starting Ursa Demo...</value>

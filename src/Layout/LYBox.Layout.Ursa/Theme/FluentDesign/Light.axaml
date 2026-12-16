@@ -98,6 +98,7 @@
 
     <!-- Border (Fluent CardStroke / Divider) -->
     <SolidColorBrush x:Key="FluentColorBorder" Color="#0F000000" />
+    <StaticResource x:Key="FluentControlStrokeBrush" ResourceKey="FluentColorBorder" />
     <SolidColorBrush x:Key="FluentColorFocusBorder" Color="#0067C0" />
 
     <!-- Disabled -->
@@ -166,9 +167,9 @@
     <!-- ===== 主机表面：DevToys 首页 Hero 配色与主题文字；不复刻上游品牌图案 ===== -->
     <SolidColorBrush x:Key="FluentHeroBackgroundBrush" Color="#598300FF" />
     <SolidColorBrush x:Key="FluentHeroDecorationBrush" Color="#0F8300FF" />
-    <SolidColorBrush x:Key="FluentHeroTextPrimaryBrush" Color="#E4000000" />
-    <SolidColorBrush x:Key="FluentHeroTextSecondaryBrush" Color="#9E000000" />
-    <SolidColorBrush x:Key="FluentHeroTextTertiaryBrush" Color="#72000000" />
+    <SolidColorBrush x:Key="FluentHeroTextPrimaryBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FluentHeroTextSecondaryBrush" Color="#E0FFFFFF" />
+    <SolidColorBrush x:Key="FluentHeroTextTertiaryBrush" Color="#B3FFFFFF" />
     <SolidColorBrush x:Key="FluentIconSurfaceBrush" Color="#B3FFFFFF" />
     <SolidColorBrush x:Key="FluentTextDisabledBrush" Color="#5C000000" />
     <SolidColorBrush x:Key="FluentControlStrokeSecondaryBrush" Color="#72000000" />
@@ -235,5 +236,8 @@
     <Thickness x:Key="CardBorderThickness">1</Thickness>
     <Thickness x:Key="CardPadding">16</Thickness>
     <Thickness x:Key="ButtonPadding">16,8</Thickness>
+    <Thickness x:Key="FluentHomePagePadding">24,20,24,24</Thickness>
+    <StaticResource x:Key="FluentCardCornerRadius" ResourceKey="CardCornerRadius" />
+    <StaticResource x:Key="FluentControlCornerRadius" ResourceKey="ControlCornerRadius" />
 
 </ResourceDictionary>

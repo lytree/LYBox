@@ -68,9 +68,12 @@ internal sealed class PluginCliHost : IPluginCliHost
         var services = new ServiceCollection();
         ConfigureServices(services, _console, suppressConsoleLogging);
 
+        var dataDirectoryMap = new PluginDataDirectoryMap();
+        services.AddSingleton(dataDirectoryMap);
         var loader = PluginLoader.CreateTransient(
             selection.LoadOrder.Select(entry => entry.Info),
-            _pluginsDirectory);
+            _pluginsDirectory,
+            dataDirectoryMap: dataDirectoryMap);
         ServiceProvider? provider = null;
         try
         {

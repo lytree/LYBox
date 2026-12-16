@@ -33,6 +33,8 @@ public sealed class WebViewIpcHost : IRpcHost, ICanonicalRpcHost, IDisposable
     private readonly PluginRpcDispatcher _dispatcher;
     private readonly ConcurrentDictionary<string, Channel> _channels = new();
     private readonly ConcurrentDictionary<string, List<Action<JsonElement?>>> _eventListeners = new();
+    private readonly WebRpcCallTracker _rpcCalls = new();
+    private readonly object _documentGate = new();
     private TaskCompletionSource _readyTcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private CancellationTokenSource _documentLifetime = new();
     private readonly string _bootstrapJs;
@@ -151,6 +153,9 @@ public sealed class WebViewIpcHost : IRpcHost, ICanonicalRpcHost, IDisposable
             case RpcEnvelope.PrefixChannelClose:
                 HandleChannelClose(payload);
                 break;
+            case RpcEnvelope.PrefixCancel:
+                HandleCancel(payload);
+                break;
         }
     }
 
@@ -162,53 +167,89 @@ public sealed class WebViewIpcHost : IRpcHost, ICanonicalRpcHost, IDisposable
 
         if (msg.Name == ReadyEvent) return; // 握手由事件路径处理
 
-        var documentVersion = _documentVersion;
-        var documentToken = _documentLifetime.Token;
+        var (documentVersion, documentToken) = CaptureDocument();
         var requestId = msg.IsCanonical ? msg.Id ?? msg.CallbackId : msg.CallbackId;
         var method = msg.IsCanonical ? msg.Method ?? msg.Name : msg.Name;
-        PluginRpcResult result;
-        if (msg.IsCanonical)
+
+        if (!_rpcCalls.TryBegin(requestId, documentVersion, documentToken, out var call) || call is null)
         {
-            if (!string.IsNullOrEmpty(msg.PluginId)
-                && !string.Equals(msg.PluginId, _pluginId, StringComparison.Ordinal))
+            var duplicate = new PluginRpcResult(
+                requestId ?? string.Empty,
+                false,
+                Error: new PluginRpcError(
+                    PluginRpcErrorCodes.InvalidRequest,
+                    "RPC request id is already active or its document has expired."));
+            if (documentVersion == _documentVersion && !documentToken.IsCancellationRequested)
+                await ResolveAsync(requestId ?? string.Empty, duplicate.Error, null).ConfigureAwait(false);
+            return;
+        }
+
+        using (call)
+        {
+            PluginRpcResult result;
+            if (msg.IsCanonical)
             {
-                result = new PluginRpcResult(
-                    requestId,
-                    false,
-                    Error: new PluginRpcError(
-                        PluginRpcErrorCodes.PluginMismatch,
-                        "RPC plugin does not match the active document."));
+                if (!string.IsNullOrEmpty(msg.PluginId)
+                    && !string.Equals(msg.PluginId, _pluginId, StringComparison.Ordinal))
+                {
+                    result = new PluginRpcResult(
+                        requestId ?? string.Empty,
+                        false,
+                        Error: new PluginRpcError(
+                            PluginRpcErrorCodes.PluginMismatch,
+                            "RPC plugin does not match the active document."));
+                }
+                else
+                {
+                    result = await _dispatcher.InvokePayloadAsync(
+                        new PluginRpcCall(requestId ?? string.Empty, RequirePluginId(), method, msg.Payload ?? RpcJson.Null),
+                        call.Token).ConfigureAwait(false);
+                }
             }
             else
             {
-                result = await _dispatcher.InvokePayloadAsync(
-                    new PluginRpcCall(requestId, RequirePluginId(), method, msg.Payload ?? RpcJson.Null),
-                    documentToken).ConfigureAwait(false);
+                result = await _dispatcher.InvokeLegacyAsync(
+                    requestId ?? string.Empty,
+                    RequirePluginId(),
+                    method,
+                    msg.Args,
+                    call.Token).ConfigureAwait(false);
             }
-        }
-        else
-        {
-            result = await _dispatcher.InvokeLegacyAsync(
-                requestId,
-                RequirePluginId(),
-                method,
-                msg.Args,
-                documentToken).ConfigureAwait(false);
-        }
 
-        if (documentToken.IsCancellationRequested || documentVersion != _documentVersion)
+            // 导航、重置、显式取消或 Dispose 后，旧结果均不得回写当前文档。
+            if (call.Token.IsCancellationRequested
+                || documentToken.IsCancellationRequested
+                || documentVersion != _documentVersion
+                || _disposed)
+                return;
+
+            var responsePayload = result.Payload;
+            if (responsePayload is Channel channel)
+            {
+                var itemType = channel.GetType().IsGenericType
+                    ? channel.GetType().GetGenericArguments()[0].Name
+                    : "any";
+                responsePayload = new { __channel = true, id = channel.Id, itemType };
+            }
+
+            await ResolveAsync(requestId ?? string.Empty, result.Error, responsePayload).ConfigureAwait(false);
+        }
+    }
+
+    private void HandleCancel(string payload)
+    {
+        CancelMessage? msg;
+        try { msg = JsonSerializer.Deserialize<CancelMessage>(payload, RpcEnvelope.JsonOptions); }
+        catch { return; }
+        if (msg is null) return;
+
+        if (!string.IsNullOrEmpty(msg.PluginId)
+            && !string.Equals(msg.PluginId, _pluginId, StringComparison.Ordinal))
             return;
 
-        var responsePayload = result.Payload;
-        if (responsePayload is Channel channel)
-        {
-            var itemType = channel.GetType().IsGenericType
-                ? channel.GetType().GetGenericArguments()[0].Name
-                : "any";
-            responsePayload = new { __channel = true, id = channel.Id, itemType };
-        }
-
-        await ResolveAsync(requestId, result.Error, responsePayload).ConfigureAwait(false);
+        var id = msg.Id ?? msg.CallbackId;
+        if (!string.IsNullOrEmpty(id))
+            _rpcCalls.Cancel(id, CaptureDocument().Version);
     }
 
     /// <summary>清除上一文档的信任与运行状态，并取消其所有正在执行的 RPC。</summary>
@@ -216,11 +257,21 @@ public sealed class WebViewIpcHost : IRpcHost, ICanonicalRpcHost, IDisposable
     {
         if (_disposed) return;
 
-        Interlocked.Increment(ref _documentVersion);
-        var previous = _documentLifetime;
-        _documentLifetime = new CancellationTokenSource();
-        previous.Cancel();
-        previous.Dispose();
+        long previousVersion;
+        CancellationTokenSource previous;
+        lock (_documentGate)
+        {
+            if (_disposed) return;
+            previousVersion = _documentVersion;
+            _documentVersion++;
+            previous = _documentLifetime;
+            _documentLifetime = new CancellationTokenSource();
+        }
+
+        _rpcCalls.CancelDocument(previousVersion);
+        try { previous.Cancel(); }
+        catch (AggregateException) { /* 单个取消回调失败不得阻断文档切换。 */ }
+        finally { previous.Dispose(); }
         _readyTcs.TrySetCanceled();
         _readyTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _bootstrapInjected = false;
@@ -228,14 +279,33 @@ public sealed class WebViewIpcHost : IRpcHost, ICanonicalRpcHost, IDisposable
 
     public void Dispose()
     {
-        if (_disposed) return;
-        _disposed = true;
+        CancellationTokenSource document;
+        lock (_documentGate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            document = _documentLifetime;
+        }
+
         _transport.MessageReceived -= OnMessage;
-        _documentLifetime.Cancel();
-        _documentLifetime.Dispose();
+        _rpcCalls.CancelAll();
+        try { document.Cancel(); }
+        catch (AggregateException) { /* 关闭路径必须继续释放资源。 */ }
+        finally { document.Dispose(); }
         foreach (var channel in _channels.Values)
             _ = channel.CloseAsync();
         _channels.Clear();
+    }
+
+    private (long Version, CancellationToken Token) CaptureDocument()
+    {
+        lock (_documentGate)
+        {
+            if (_disposed)
+                return (_documentVersion, new CancellationToken(canceled: true));
+            try { return (_documentVersion, _documentLifetime.Token); }
+            catch (ObjectDisposedException) { return (_documentVersion, new CancellationToken(canceled: true)); }
+        }
     }
 
     private void HandleEvent(string payload)

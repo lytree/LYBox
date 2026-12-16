@@ -29,7 +29,7 @@ public sealed class PluginInstallationManager : IPluginInstallationManager
     {
         _pluginLoader = pluginLoader;
         _pluginsDirectory = Path.GetFullPath(
-            pluginsDirectory ?? Path.Combine(AppContext.BaseDirectory, "plugins"));
+            pluginsDirectory ?? ApplicationPaths.Current.PluginsDirectory);
         _readOnlyPluginIds = readOnlyPluginIds ?? new HashSet<string>(StringComparer.Ordinal);
         _settingsService = settingsService;
         Directory.CreateDirectory(_pluginsDirectory);
