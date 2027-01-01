@@ -18,7 +18,7 @@
         <Style Selector="Button.FluentTopNavItem">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="10,6" />
             <Setter Property="MinHeight" Value="36" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -55,7 +55,7 @@
         <Style Selector="Button.FluentTopNavMore">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Width" Value="36" />
             <Setter Property="Height" Value="36" />
             <Setter Property="Padding" Value="0" />
@@ -74,15 +74,15 @@
             <Setter Property="Background" Value="{DynamicResource FluentCardBackgroundBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokeBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="4" />
             <Setter Property="MinWidth" Value="180" />
-            <Setter Property="BoxShadow" Value="0 8 24 0 #29000000" />
+            <Setter Property="BoxShadow" Value="{DynamicResource FluentPaneBoxShadow}" />
         </Style>
         <Style Selector="Button.FluentTopNavOverflowItem">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="10,8" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />

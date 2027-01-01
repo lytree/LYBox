@@ -158,7 +158,7 @@
                             Background="{DynamicResource FluentFlyoutBackgroundBrush}"
                             BorderBrush="{DynamicResource FluentCardStrokeBrush}"
                             BorderThickness="1"
-                            CornerRadius="8"
+                            CornerRadius="12"
                             BoxShadow="{DynamicResource FluentPaneBoxShadow}">
                             <StackPanel>
                                 <!-- 无命中：保留下拉并提示，避免输入时下拉闪烁消失 -->
@@ -394,7 +394,7 @@
                             Background="{DynamicResource FluentCardBackgroundBrush}"
                             BorderBrush="{DynamicResource FluentCardStrokeBrush}"
                             BorderThickness="1"
-                            CornerRadius="8">
+                            CornerRadius="12">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
                                 <u:LoadingIcon
                                     Classes="Large"

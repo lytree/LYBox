@@ -79,7 +79,7 @@
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="HorizontalAlignment" Value="Left" />
             <Setter Property="Padding" Value="0" />
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="6" />
             <Setter Property="BadgeFontSize" Value="11" />
             <Setter Property="TextElement.FontWeight" Value="SemiBold" />
         </Style>
@@ -129,78 +129,43 @@
         </Style>
     </UserControl.Styles>
 
-    <ScrollViewer
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollBarVisibility="Auto">
-        <StackPanel
-            Name="HomeContent"
-            Margin="{DynamicResource FluentHomePagePadding}"
-            Spacing="20"
-            SizeChanged="OnHomeContentSizeChanged">
-            <!-- 首页欢迎 Hero；分类目录保留紧凑标题与说明。 -->
-            <Border Classes="FluentHeroBanner" IsVisible="{Binding ShowWelcome}">
-                <Grid>
-                    <Canvas IsHitTestVisible="False">
-                        <Ellipse
-                            Width="260" Height="260"
-                            Canvas.Right="-52" Canvas.Top="-84"
-                            Stroke="{DynamicResource FluentHeroDecorationBrush}"
-                            StrokeThickness="28" />
-                        <Ellipse
-                            Width="112" Height="112"
-                            Canvas.Right="148" Canvas.Top="124"
-                            Fill="{DynamicResource FluentHeroDecorationBrush}" />
-                    </Canvas>
-                    <StackPanel VerticalAlignment="Center" Spacing="8">
-                        <TextBlock Classes="FluentHeroTitle" Text="{Binding WelcomeTitle}" />
-                        <TextBlock
-                            Classes="FluentHeroDescription"
-                            Text="{Binding WelcomeDescription}"
-                            TextWrapping="Wrap"
-                            MaxWidth="720" />
-                        <TextBlock
-                            Classes="FluentHeroVersion"
-                            Text="{Binding VersionText}"
-                            IsVisible="{Binding VersionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- 分类目录页不使用大 Hero，避免挤占该组工具空间。 -->
-            <StackPanel Spacing="6" IsVisible="{Binding !ShowWelcome}">
-                <TextBlock Classes="FluentLargeTitle" Text="{Binding WelcomeTitle}" TextWrapping="Wrap" />
-                <TextBlock Classes="FluentPageDescription" Text="{Binding WelcomeDescription}" TextWrapping="Wrap" />
-            </StackPanel>
-
-            <!-- 分类筛选 + 计数 + 清除筛选。 -->
-            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,-8">
-                <ListBox
-                    Grid.Column="0"
-                    Classes="TagFilter"
-                    ItemsSource="{Binding Categories}"
-                    SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
-                    IsVisible="{Binding ShowCategories}">
-                    <ListBox.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ListBox.ItemsPanel>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:ToolCategoryItem">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="{Binding Title}" />
-                                <TextBlock Opacity="0.7" Text="{Binding CountText}" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-                <Button
-                    Grid.Column="1"
-                    Classes="FluentSubtle"
-                    VerticalAlignment="Center"
-                    Command="{Binding ClearFiltersCommand}"
-                    Content="{DynamicResource HOME_CLEAR_FILTERS}"
-                    IsVisible="{Binding HasActiveFilters}" />
+    <!-- 首页布局：顶部通栏 Hero（欢迎语 + 版本号），下方自适应列宽的工具卡片网格 -->
+    <Grid RowDefinitions="Auto,*">
+        <Border Grid.Row="0" Classes="FluentHeroBanner">
+            <Grid>
+                <!-- 装饰层（渐变玻璃）：紫辉光球 + 青副辉光 + 渐变描边大/小圆环 + 径向玻璃圆珠，
+                     装饰笔刷随主题渐变，玻璃横幅底色之上叠出层次，全部不参与命中测试 -->
+                <Canvas IsHitTestVisible="False">
+                    <Ellipse
+                        Width="340" Height="340"
+                        Canvas.Left="140" Canvas.Top="-150"
+                        Fill="{DynamicResource FluentHeroGlowBrush}" />
+                    <Ellipse
+                        Width="260" Height="260"
+                        Canvas.Right="-70" Canvas.Bottom="-90"
+                        Fill="{DynamicResource FluentHeroGlowAltBrush}" />
+                    <Ellipse
+                        Width="260" Height="260"
+                        Canvas.Right="-52" Canvas.Top="-84"
+                        Stroke="{DynamicResource FluentHeroGlassRingBrush}"
+                        StrokeThickness="28" />
+                    <Ellipse
+                        Width="112" Height="112"
+                        Canvas.Right="148" Canvas.Top="124"
+                        Fill="{DynamicResource FluentHeroGlassDotBrush}" />
+                    <Ellipse
+                        Width="72" Height="72"
+                        Canvas.Left="56" Canvas.Bottom="-30"
+                        Stroke="{DynamicResource FluentHeroGlassRingBrush}"
+                        StrokeThickness="12" />
+                </Canvas>
+                <StackPanel VerticalAlignment="Center" Spacing="8">
+                    <TextBlock Classes="FluentHeroTitle" Text="{Binding WelcomeTitle}" />
+                    <TextBlock
+                        Classes="FluentHeroVersion"
+                        Text="{Binding VersionText}"
+                        IsVisible="{Binding VersionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
             </Grid>
 
             <!-- 最近使用：仅首页、未筛选且有记录时展示。 -->

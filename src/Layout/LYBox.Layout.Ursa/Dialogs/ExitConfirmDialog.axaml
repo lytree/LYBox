@@ -11,12 +11,22 @@
     x:DataType="dialogs:ExitConfirmDialogViewModel"
     mc:Ignorable="d">
     <StackPanel Margin="24" Spacing="16">
-        <StackPanel Spacing="8">
-            <PathIcon
-                Width="32" Height="32"
+        <StackPanel Spacing="12">
+            <!-- 警告图标套玻璃圆盘：语义色软底 + 语义色描边，与卡片圆角台阶一致 -->
+            <Border
+                Width="56" Height="56"
                 HorizontalAlignment="Left"
-                Data="{DynamicResource FluentWarning20Regular}"
-                Foreground="{DynamicResource FluentColorWarning}" />
+                Background="{DynamicResource FluentColorWarningLight}"
+                BorderBrush="{DynamicResource FluentColorWarning}"
+                BorderThickness="1"
+                CornerRadius="16">
+                <PathIcon
+                    Width="24" Height="24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Data="{DynamicResource FluentWarning20Regular}"
+                    Foreground="{DynamicResource FluentColorWarning}" />
+            </Border>
             <TextBlock
                 FontSize="14"
                 Text="{Binding Message}"

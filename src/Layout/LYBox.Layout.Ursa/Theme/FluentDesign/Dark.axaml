@@ -2,76 +2,77 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- DevToys Windows 配色（提交 2dbbc8aa594978d11165a0e8112243c96a277dbc）：
-         https://github.com/DevToys-app/DevToys/blob/2dbbc8aa594978d11165a0e8112243c96a277dbc/src/app/dev/DevToys.Blazor/Assets/sass/theme/windows/dark.scss
-         上游透明原生窗口背景用不透明中性外壳表示；内容区为合成层。
-         卡片悬停合成上游 GridView 6% 悬停滤镜；按下复用悬停（上游无 active 态）。 -->
+    <!-- 玻璃拟态配色（参考 lytree/MiHomeHub Themes/Brushes.axaml）：
+         深色底整体是「中性偏冷的深灰蓝」而不是近黑：#0B0C11 外壳 → #131519 面板
+         → 82% 半透明卡片，三层台阶往上排；描边用低透白，投影用墨蓝 #0F172A。
+         品牌色从 DevToys 天蓝换成 MiHomeHub 品牌紫 #8B7CFF（hover 提亮 / 按下压深）。
+         卡片悬停靠「提亮一档 + 投影加深」表现浮起；圆角整体加大（控件 10 / 卡片 16）。 -->
 
-    <!-- Primary / Accent (DevToys Windows #62CDFE) -->
-    <SolidColorBrush x:Key="FluentColorPrimary" Color="#62CDFE" />
-    <SolidColorBrush x:Key="FluentColorPrimaryPointerover" Color="#E662CDFE" />
-    <SolidColorBrush x:Key="FluentColorPrimaryActive" Color="#CC62CDFE" />
+    <!-- Primary / Accent (MiHomeHub 品牌紫 #8B7CFF) -->
+    <SolidColorBrush x:Key="FluentColorPrimary" Color="#8B7CFF" />
+    <SolidColorBrush x:Key="FluentColorPrimaryPointerover" Color="#9B8CFF" />
+    <SolidColorBrush x:Key="FluentColorPrimaryActive" Color="#7C5CFC" />
     <SolidColorBrush x:Key="FluentColorPrimaryDisabled" Color="#28FFFFFF" />
-    <SolidColorBrush x:Key="FluentColorPrimaryLight" Color="#2662CDFE" />
-    <SolidColorBrush x:Key="FluentColorPrimaryLightPointerover" Color="#3362CDFE" />
-    <SolidColorBrush x:Key="FluentColorPrimaryLightActive" Color="#4062CDFE" />
+    <SolidColorBrush x:Key="FluentColorPrimaryLight" Color="#248B7CFF" />
+    <SolidColorBrush x:Key="FluentColorPrimaryLightPointerover" Color="#338B7CFF" />
+    <SolidColorBrush x:Key="FluentColorPrimaryLightActive" Color="#408B7CFF" />
 
     <!-- Secondary -->
-    <SolidColorBrush x:Key="FluentColorSecondary" Color="#62CDFE" />
-    <SolidColorBrush x:Key="FluentColorSecondaryPointerover" Color="#E662CDFE" />
-    <SolidColorBrush x:Key="FluentColorSecondaryActive" Color="#CC62CDFE" />
+    <SolidColorBrush x:Key="FluentColorSecondary" Color="#8B7CFF" />
+    <SolidColorBrush x:Key="FluentColorSecondaryPointerover" Color="#9B8CFF" />
+    <SolidColorBrush x:Key="FluentColorSecondaryActive" Color="#7C5CFC" />
     <SolidColorBrush x:Key="FluentColorSecondaryDisabled" Color="#28FFFFFF" />
-    <SolidColorBrush x:Key="FluentColorSecondaryLight" Color="#2662CDFE" />
-    <SolidColorBrush x:Key="FluentColorSecondaryLightPointerover" Color="#3362CDFE" />
-    <SolidColorBrush x:Key="FluentColorSecondaryLightActive" Color="#4062CDFE" />
+    <SolidColorBrush x:Key="FluentColorSecondaryLight" Color="#248B7CFF" />
+    <SolidColorBrush x:Key="FluentColorSecondaryLightPointerover" Color="#338B7CFF" />
+    <SolidColorBrush x:Key="FluentColorSecondaryLightActive" Color="#408B7CFF" />
 
     <!-- Tertiary (Fluent Subtle) -->
-    <SolidColorBrush x:Key="FluentColorTertiary" Color="#C5FFFFFF" />
-    <SolidColorBrush x:Key="FluentColorTertiaryPointerover" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="FluentColorTertiaryActive" Color="#87FFFFFF" />
+    <SolidColorBrush x:Key="FluentColorTertiary" Color="#C5E9ECF3" />
+    <SolidColorBrush x:Key="FluentColorTertiaryPointerover" Color="#E9ECF3" />
+    <SolidColorBrush x:Key="FluentColorTertiaryActive" Color="#87E9ECF3" />
     <SolidColorBrush x:Key="FluentColorTertiaryLight" Color="Transparent" />
-    <SolidColorBrush x:Key="FluentColorTertiaryLightPointerover" Color="#10FFFFFF" />
+    <SolidColorBrush x:Key="FluentColorTertiaryLightPointerover" Color="#1FFFFFFF" />
     <SolidColorBrush x:Key="FluentColorTertiaryLightActive" Color="#0BFFFFFF" />
 
     <!-- Information -->
-    <SolidColorBrush x:Key="FluentColorInformation" Color="#62CDFE" />
-    <SolidColorBrush x:Key="FluentColorInformationPointerover" Color="#E662CDFE" />
-    <SolidColorBrush x:Key="FluentColorInformationActive" Color="#CC62CDFE" />
+    <SolidColorBrush x:Key="FluentColorInformation" Color="#7AD4FF" />
+    <SolidColorBrush x:Key="FluentColorInformationPointerover" Color="#94DEFF" />
+    <SolidColorBrush x:Key="FluentColorInformationActive" Color="#5CC4FA" />
     <SolidColorBrush x:Key="FluentColorInformationDisabled" Color="#28FFFFFF" />
-    <SolidColorBrush x:Key="FluentColorInformationLight" Color="#2662CDFE" />
-    <SolidColorBrush x:Key="FluentColorInformationLightPointerover" Color="#3362CDFE" />
-    <SolidColorBrush x:Key="FluentColorInformationLightActive" Color="#4062CDFE" />
+    <SolidColorBrush x:Key="FluentColorInformationLight" Color="#247AD4FF" />
+    <SolidColorBrush x:Key="FluentColorInformationLightPointerover" Color="#337AD4FF" />
+    <SolidColorBrush x:Key="FluentColorInformationLightActive" Color="#407AD4FF" />
 
-    <!-- Success (Fluent Success #6CCB5F) -->
-    <SolidColorBrush x:Key="FluentColorSuccess" Color="#6CCB5F" />
-    <SolidColorBrush x:Key="FluentColorSuccessPointerover" Color="#8FD984" />
-    <SolidColorBrush x:Key="FluentColorSuccessActive" Color="#B2E5A9" />
-    <SolidColorBrush x:Key="FluentColorSuccessDisabled" Opacity="0.35" Color="#6CCB5F" />
-    <SolidColorBrush x:Key="FluentColorSuccessLight" Opacity="0.2" Color="#6CCB5F" />
-    <SolidColorBrush x:Key="FluentColorSuccessLightPointerover" Opacity="0.3" Color="#6CCB5F" />
-    <SolidColorBrush x:Key="FluentColorSuccessLightActive" Opacity="0.4" Color="#6CCB5F" />
+    <!-- Success (MiHomeHub 语义绿 #7CE8B0) -->
+    <SolidColorBrush x:Key="FluentColorSuccess" Color="#5EC98A" />
+    <SolidColorBrush x:Key="FluentColorSuccessPointerover" Color="#7CE8B0" />
+    <SolidColorBrush x:Key="FluentColorSuccessActive" Color="#48B574" />
+    <SolidColorBrush x:Key="FluentColorSuccessDisabled" Opacity="0.35" Color="#5EC98A" />
+    <SolidColorBrush x:Key="FluentColorSuccessLight" Opacity="0.2" Color="#5EC98A" />
+    <SolidColorBrush x:Key="FluentColorSuccessLightPointerover" Opacity="0.3" Color="#5EC98A" />
+    <SolidColorBrush x:Key="FluentColorSuccessLightActive" Opacity="0.4" Color="#5EC98A" />
 
-    <!-- Warning (Fluent Caution #FCE100) -->
-    <SolidColorBrush x:Key="FluentColorWarning" Color="#FCE100" />
-    <SolidColorBrush x:Key="FluentColorWarningPointerover" Color="#FDE94A" />
-    <SolidColorBrush x:Key="FluentColorWarningActive" Color="#FEF08A" />
-    <SolidColorBrush x:Key="FluentColorWarningLight" Opacity="0.2" Color="#FCE100" />
-    <SolidColorBrush x:Key="FluentColorWarningLightPointerover" Opacity="0.3" Color="#FCE100" />
-    <SolidColorBrush x:Key="FluentColorWarningLightActive" Opacity="0.4" Color="#FCE100" />
+    <!-- Warning (MiHomeHub 语义橙 #FFC46B) -->
+    <SolidColorBrush x:Key="FluentColorWarning" Color="#FFC46B" />
+    <SolidColorBrush x:Key="FluentColorWarningPointerover" Color="#FFD68F" />
+    <SolidColorBrush x:Key="FluentColorWarningActive" Color="#F5B250" />
+    <SolidColorBrush x:Key="FluentColorWarningLight" Opacity="0.2" Color="#FFC46B" />
+    <SolidColorBrush x:Key="FluentColorWarningLightPointerover" Opacity="0.3" Color="#FFC46B" />
+    <SolidColorBrush x:Key="FluentColorWarningLightActive" Opacity="0.4" Color="#FFC46B" />
 
-    <!-- Danger (Fluent Critical #FF99A4) -->
-    <SolidColorBrush x:Key="FluentColorDanger" Color="#FF99A4" />
-    <SolidColorBrush x:Key="FluentColorDangerPointerover" Color="#FFBCBC" />
-    <SolidColorBrush x:Key="FluentColorDangerActive" Color="#FFDEDE" />
-    <SolidColorBrush x:Key="FluentColorDangerLight" Opacity="0.2" Color="#FF99A4" />
-    <SolidColorBrush x:Key="FluentColorDangerLightPointerover" Opacity="0.3" Color="#FF99A4" />
-    <SolidColorBrush x:Key="FluentColorDangerLightActive" Opacity="0.4" Color="#FF99A4" />
+    <!-- Danger (MiHomeHub 语义红 #FF7A8A 系) -->
+    <SolidColorBrush x:Key="FluentColorDanger" Color="#FF8A99" />
+    <SolidColorBrush x:Key="FluentColorDangerPointerover" Color="#FFA6B1" />
+    <SolidColorBrush x:Key="FluentColorDangerActive" Color="#F76F80" />
+    <SolidColorBrush x:Key="FluentColorDangerLight" Opacity="0.2" Color="#FF8A99" />
+    <SolidColorBrush x:Key="FluentColorDangerLightPointerover" Opacity="0.3" Color="#FF8A99" />
+    <SolidColorBrush x:Key="FluentColorDangerLightActive" Opacity="0.4" Color="#FF8A99" />
 
-    <!-- Text and Icons (DevToys Windows 文本层级) -->
-    <SolidColorBrush x:Key="FluentColorText0" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="FluentColorText1" Color="#C4FFFFFF" />
-    <SolidColorBrush x:Key="FluentColorText2" Color="#87FFFFFF" />
-    <SolidColorBrush x:Key="FluentColorText3" Color="#5CFFFFFF" />
+    <!-- Text and Icons (MiHomeHub 文本层级：主文 #E9ECF3 / 次文 #99A1B3 / 弱文 #646C7E) -->
+    <SolidColorBrush x:Key="FluentColorText0" Color="#E9ECF3" />
+    <SolidColorBrush x:Key="FluentColorText1" Color="#99A1B3" />
+    <SolidColorBrush x:Key="FluentColorText2" Color="#646C7E" />
+    <SolidColorBrush x:Key="FluentColorText3" Color="#45506A" />
 
     <!-- FluentTextPrimary/Secondary/TertiaryBrush 命名别名（兼容 F:\Code 项目引用） -->
     <StaticResource x:Key="FluentTextPrimaryBrush" ResourceKey="FluentColorText0" />
@@ -79,99 +80,129 @@
     <StaticResource x:Key="FluentTextTertiaryBrush" ResourceKey="FluentColorText2" />
 
     <!-- Link -->
-    <SolidColorBrush x:Key="FluentColorLink" Color="#9AECFE" />
-    <SolidColorBrush x:Key="FluentColorLinkPointerover" Color="#9AECFE" />
-    <SolidColorBrush x:Key="FluentColorLinkActive" Color="#9AECFE" />
-    <SolidColorBrush x:Key="FluentColorLinkVisited" Color="#9AECFE" />
+    <SolidColorBrush x:Key="FluentColorLink" Color="#B3A8FF" />
+    <SolidColorBrush x:Key="FluentColorLinkPointerover" Color="#C4BAFF" />
+    <SolidColorBrush x:Key="FluentColorLinkActive" Color="#9B8CFF" />
+    <SolidColorBrush x:Key="FluentColorLinkVisited" Color="#B3A8FF" />
 
-    <!-- Background (封装层 / 内容层) -->
-    <SolidColorBrush x:Key="FluentColorBackground0" Color="#202020" />
-    <SolidColorBrush x:Key="FluentColorBackground1" Color="#282828" />
-    <SolidColorBrush x:Key="FluentColorBackground2" Color="#282828" />
-    <SolidColorBrush x:Key="FluentColorBackground3" Color="#2C2C2C" />
-    <SolidColorBrush x:Key="FluentColorBackground4" Color="#202020" />
+    <!-- Background (封装层 / 内容层：外壳 #0B0C11 → 面板 #131519 → 抬升 #1A1D26) -->
+    <SolidColorBrush x:Key="FluentColorBackground0" Color="#0B0C11" />
+    <SolidColorBrush x:Key="FluentColorBackground1" Color="#131519" />
+    <SolidColorBrush x:Key="FluentColorBackground2" Color="#131519" />
+    <SolidColorBrush x:Key="FluentColorBackground3" Color="#1A1D26" />
+    <SolidColorBrush x:Key="FluentColorBackground4" Color="#0B0C11" />
 
-    <!-- Fill (Fluent Subtle Fill) -->
-    <SolidColorBrush x:Key="FluentColorFill0" Color="#19000000" />
-    <SolidColorBrush x:Key="FluentColorFill1" Color="#0BFFFFFF" />
-    <SolidColorBrush x:Key="FluentColorFill2" Color="#12FFFFFF" />
+    <!-- Fill (Fluent Subtle Fill：低透白玻璃层) -->
+    <SolidColorBrush x:Key="FluentColorFill0" Color="#0BFFFFFF" />
+    <SolidColorBrush x:Key="FluentColorFill1" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="FluentColorFill2" Color="#1FFFFFFF" />
 
-    <!-- Border (Fluent CardStroke / Divider) -->
-    <SolidColorBrush x:Key="FluentColorBorder" Color="#1A000000" />
-    <StaticResource x:Key="FluentControlStrokeBrush" ResourceKey="FluentColorBorder" />
-    <SolidColorBrush x:Key="FluentColorFocusBorder" Color="#62CDFE" />
+    <!-- Border (Fluent CardStroke / Divider：低透白细线) -->
+    <SolidColorBrush x:Key="FluentColorBorder" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="FluentColorFocusBorder" Color="#8B7CFF" />
 
     <!-- Disabled -->
-    <SolidColorBrush x:Key="FluentColorDisabledText" Color="#5CFFFFFF" />
-    <SolidColorBrush x:Key="FluentColorDisabledBorder" Color="#12FFFFFF" />
+    <SolidColorBrush x:Key="FluentColorDisabledText" Color="#45506A" />
+    <SolidColorBrush x:Key="FluentColorDisabledBorder" Color="#0FFFFFFF" />
     <SolidColorBrush x:Key="FluentColorDisabledBackground" Color="#0BFFFFFF" />
     <SolidColorBrush x:Key="FluentColorDisabledFill" Color="#0BFFFFFF" />
 
     <!-- Others -->
-    <SolidColorBrush x:Key="FluentColorNavBackground" Color="#202020" />
-    <SolidColorBrush x:Key="FluentColorOverlayBackground" Opacity="0.6" Color="#202020" />
-    <SolidColorBrush x:Key="FluentColorHighlightBackground" Opacity="0.2" Color="#FCE100" />
-    <SolidColorBrush x:Key="FluentColorHighlight" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="FluentColorNavBackground" Color="#131519" />
+    <SolidColorBrush x:Key="FluentColorOverlayBackground" Opacity="0.6" Color="#0B0C11" />
+    <SolidColorBrush x:Key="FluentColorHighlightBackground" Opacity="0.2" Color="#FFC46B" />
+    <SolidColorBrush x:Key="FluentColorHighlight" Color="#E9ECF3" />
 
-    <!-- Shadow (DevToys 卡片无阴影) -->
-    <BoxShadows x:Key="FluentColorShadow">0 0 0 0 Transparent</BoxShadows>
+    <!-- Shadow (MiHomeHub 卡片投影：墨蓝 #0F172A 双层软影) -->
+    <BoxShadows x:Key="FluentColorShadow">0 1 2 0 #050F172A, 0 5 16 0 #080F172A</BoxShadows>
     <BoxShadows x:Key="FluentShadowSunken">0 0 0 0 #00000000</BoxShadows>
     <BoxShadows x:Key="FluentShadowSoft">0 1 3 0 #2E000000</BoxShadows>
     <BoxShadows x:Key="FluentShadowRaised">0 2 6 0 #3D000000, 0 6 12 0 #26000000</BoxShadows>
     <BoxShadows x:Key="FluentShadowElevated">inset 0 0 0 1 #1AFFFFFF, 0 4 14 #40000000</BoxShadows>
 
     <!-- Fluent Background Colors for direct use -->
-    <Color x:Key="FluentAccentColor">#62CDFE</Color>
-    <Color x:Key="FluentAccentPointeroverColor">#E662CDFE</Color>
-    <Color x:Key="FluentAccentPressedColor">#CC62CDFE</Color>
-    <SolidColorBrush x:Key="FluentAccentBrush" Color="#62CDFE" />
-    <SolidColorBrush x:Key="FluentAccentPointeroverBrush" Color="#E662CDFE" />
-    <SolidColorBrush x:Key="FluentAccentPressedBrush" Color="#CC62CDFE" />
-    <SolidColorBrush x:Key="FluentAccentDisabledBrush" Opacity="0.35" Color="#62CDFE" />
-    <SolidColorBrush x:Key="FluentAccentForegroundBrush" Color="#000000" />
-    <SolidColorBrush x:Key="FluentCardBackgroundBrush" Color="#0DFFFFFF" />
-    <SolidColorBrush x:Key="FluentCardSecondaryBackgroundBrush" Color="#08FFFFFF" />
-    <!-- 浮动层表面（Popup / Flyout / ToolTip / ContextMenu）：卡片画刷只有 5% 白，
-         Popup 叠在页面文字上会穿透，浮动层必须不透明 -->
-    <SolidColorBrush x:Key="FluentFlyoutBackgroundBrush" Color="#2C2C2C" />
-    <SolidColorBrush x:Key="FluentCardStrokeBrush" Color="#1A000000" />
-    <SolidColorBrush x:Key="FluentCardStrokePointeroverBrush" Color="#1A000000" />
-    <SolidColorBrush x:Key="FluentCardBackgroundPointeroverBrush" Color="#3F3F3F" />
-    <SolidColorBrush x:Key="FluentCardBackgroundPressedBrush" Color="#3F3F3F" />
-    <!-- Layer background (nav pane + title bar, same layer for visual consistency) -->
-    <SolidColorBrush x:Key="FluentSubtleBrush" Color="#202020" />
-    <SolidColorBrush x:Key="FluentSubtleHoverBrush" Color="#10FFFFFF" />
+    <Color x:Key="FluentAccentColor">#8B7CFF</Color>
+    <Color x:Key="FluentAccentPointeroverColor">#9B8CFF</Color>
+    <Color x:Key="FluentAccentPressedColor">#7C5CFC</Color>
+    <SolidColorBrush x:Key="FluentAccentBrush" Color="#8B7CFF" />
+    <SolidColorBrush x:Key="FluentAccentPointeroverBrush" Color="#9B8CFF" />
+    <SolidColorBrush x:Key="FluentAccentPressedBrush" Color="#7C5CFC" />
+    <SolidColorBrush x:Key="FluentAccentDisabledBrush" Opacity="0.35" Color="#8B7CFF" />
+    <SolidColorBrush x:Key="FluentAccentForegroundBrush" Color="#FFFFFF" />
+    <!-- 卡片：MiHomeHub CardBrush 82% 半透明（#21232C），透出底色自然沉一档；
+         次级卡片 Card2Brush 82% 半透明（#2C2E38），卡中卡 / 强调容器用 -->
+    <SolidColorBrush x:Key="FluentCardBackgroundBrush" Color="#D121232C" />
+    <SolidColorBrush x:Key="FluentCardSecondaryBackgroundBrush" Color="#D12C2E38" />
+    <!-- 浮动层表面（Popup / Flyout / ToolTip / ContextMenu）：卡片画刷半透明会穿透，
+         浮动层必须不透明（= MiHomeHub CardSolidBrush 卡片叠面板的合成色） -->
+    <SolidColorBrush x:Key="FluentFlyoutBackgroundBrush" Color="#20222A" />
+    <SolidColorBrush x:Key="FluentCardStrokeBrush" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="FluentCardStrokePointeroverBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="FluentCardBackgroundPointeroverBrush" Color="#E6292B35" />
+    <SolidColorBrush x:Key="FluentCardBackgroundPressedBrush" Color="#CC24262F" />
+    <!-- Layer background (nav pane + title bar，与面板同层) -->
+    <SolidColorBrush x:Key="FluentSubtleBrush" Color="#131519" />
+    <SolidColorBrush x:Key="FluentSubtleHoverBrush" Color="#1FFFFFFF" />
     <SolidColorBrush x:Key="FluentSubtlePressedBrush" Color="#0BFFFFFF" />
-    <!-- NavItem 选中态背景（DevToys 使用中性底色，命令条复用该 token） -->
-    <SolidColorBrush x:Key="FluentNavItemSelectedBackgroundBrush" Color="#10FFFFFF" />
-    <SolidColorBrush x:Key="FluentNavItemSelectedHoverBrush" Color="#10FFFFFF" />
-    <SolidColorBrush x:Key="FluentNavItemSelectedPressedBrush" Color="#0BFFFFFF" />
+    <!-- NavItem 选中态背景（MiHomeHub 侧栏选中：品牌紫软底） -->
+    <SolidColorBrush x:Key="FluentNavItemSelectedBackgroundBrush" Color="#248B7CFF" />
+    <SolidColorBrush x:Key="FluentNavItemSelectedHoverBrush" Color="#338B7CFF" />
+    <SolidColorBrush x:Key="FluentNavItemSelectedPressedBrush" Color="#247C5CFC" />
 
     <!-- ===== shell / surface 语义 brush ===== -->
-    <SolidColorBrush x:Key="FluentShellBackgroundBrush" Color="#202020" />
-    <SolidColorBrush x:Key="FluentPageBackgroundBrush" Color="#282828" />
-    <SolidColorBrush x:Key="FluentNavPaneBackgroundBrush" Color="#202020" />
-    <SolidColorBrush x:Key="FluentTitleBarBackgroundBrush" Color="#202020" />
-    <SolidColorBrush x:Key="FluentSearchBoxBackgroundBrush" Color="#0FFFFFFF" />
+    <SolidColorBrush x:Key="FluentShellBackgroundBrush" Color="#0B0C11" />
+    <SolidColorBrush x:Key="FluentPageBackgroundBrush" Color="#131519" />
+    <SolidColorBrush x:Key="FluentNavPaneBackgroundBrush" Color="#131519" />
+    <SolidColorBrush x:Key="FluentTitleBarBackgroundBrush" Color="#131519" />
+    <SolidColorBrush x:Key="FluentSearchBoxBackgroundBrush" Color="#8021232C" />
     <SolidColorBrush x:Key="FluentDividerBrush" Color="#0FFFFFFF" />
-    <SolidColorBrush x:Key="FluentShellContentBorderBrush" Color="#1A000000" />
+    <SolidColorBrush x:Key="FluentShellContentBorderBrush" Color="#14FFFFFF" />
     <SolidColorBrush x:Key="FluentShellTitleBarBorderBrush" Color="#0FFFFFFF" />
-    <BoxShadows x:Key="FluentPaneBoxShadow">0 0 0 0 Transparent</BoxShadows>
-    <BoxShadows x:Key="FluentShellContentBoxShadow">0 0 0 0 Transparent</BoxShadows>
+    <!-- 浮层侧栏投影（MiHomeHub 托盘浮层投影：双层黑影） -->
+    <BoxShadows x:Key="FluentPaneBoxShadow">0 2 5 0 #2E000000, 0 4 11 0 #3A000000</BoxShadows>
+    <BoxShadows x:Key="FluentShellContentBoxShadow">0 2 8 0 #0D0F172A</BoxShadows>
     <!-- WinUI 3 Mica 材质半透明 shell — 窗口 ActualTransparencyLevel==Mica 时由 MainWindow 运行时换入，
-         透出系统桌面壁纸采样；不满足 Mica 时回退上方不透明 brush（Dark 模式需更高不透明度保证可读性） -->
-    <SolidColorBrush x:Key="FluentShellMicaBrush" Color="#D9202020" />
-    <BoxShadows x:Key="FluentCardBoxShadow">0 0 0 0 Transparent</BoxShadows>
-    <BoxShadows x:Key="FluentCardPointeroverBoxShadow">0 0 0 0 Transparent</BoxShadows>
+         透出系统桌面壁纸采样；不满足 Mica 时回退上方不透明 brush -->
+    <SolidColorBrush x:Key="FluentShellMicaBrush" Color="#D90B0C11" />
+    <!-- 卡片投影：静止贴地软影，悬停加深表现浮起（MiHomeHub CardShadow / CardShadowHover） -->
+    <BoxShadows x:Key="FluentCardBoxShadow">0 1 2 0 #050F172A, 0 5 16 0 #080F172A</BoxShadows>
+    <BoxShadows x:Key="FluentCardPointeroverBoxShadow">0 3 8 0 #0D0F172A, 0 10 24 0 #140F172A</BoxShadows>
 
-    <!-- ===== 主机表面：DevToys 首页 Hero 配色与主题文字；不复刻上游品牌图案 ===== -->
-    <SolidColorBrush x:Key="FluentHeroBackgroundBrush" Color="#805B2A86" />
-    <SolidColorBrush x:Key="FluentHeroDecorationBrush" Color="#1A9AECFE" />
+    <!-- ===== 主机表面：首页 Hero 配色（品牌紫对角渐变玻璃横幅 + 白色玻璃装饰） ===== -->
+    <LinearGradientBrush x:Key="FluentHeroBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#8F8B7CFF" />
+        <GradientStop Offset="0.55" Color="#557C5CFC" />
+        <GradientStop Offset="1" Color="#2E7AD4FF" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="FluentHeroDecorationBrush" Color="#26FFFFFF" />
+    <RadialGradientBrush x:Key="FluentHeroGlowBrush">
+        <GradientStop Offset="0" Color="#598B7CFF" />
+        <GradientStop Offset="1" Color="#008B7CFF" />
+    </RadialGradientBrush>
+    <!-- 玻璃装饰三件套：渐变圆环描边 / 径向玻璃圆珠 / 青色副辉光 -->
+    <LinearGradientBrush x:Key="FluentHeroGlassRingBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#709B8CFF" />
+        <GradientStop Offset="1" Color="#4D7AD4FF" />
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="FluentHeroGlassDotBrush">
+        <GradientStop Offset="0" Color="#66FFFFFF" />
+        <GradientStop Offset="0.55" Color="#4D9B8CFF" />
+        <GradientStop Offset="1" Color="#2E7C5CFC" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="FluentHeroGlowAltBrush">
+        <GradientStop Offset="0" Color="#4D7AD4FF" />
+        <GradientStop Offset="1" Color="#007AD4FF" />
+    </RadialGradientBrush>
     <SolidColorBrush x:Key="FluentHeroTextPrimaryBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="FluentHeroTextSecondaryBrush" Color="#C4FFFFFF" />
     <SolidColorBrush x:Key="FluentHeroTextTertiaryBrush" Color="#87FFFFFF" />
-    <SolidColorBrush x:Key="FluentIconSurfaceBrush" Color="#0DFFFFFF" />
-    <SolidColorBrush x:Key="FluentTextDisabledBrush" Color="#5CFFFFFF" />
+    <SolidColorBrush x:Key="FluentIconSurfaceBrush" Color="#14FFFFFF" />
+    <!-- 工具卡图标瓦片：紫→青低透渐变 + 渐变玻璃描边（MiHomeHub 图标瓦片语言） -->
+    <LinearGradientBrush x:Key="FluentToolTileBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#408B7CFF" />
+        <GradientStop Offset="1" Color="#267AD4FF" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="FluentTextDisabledBrush" Color="#45506A" />
     <SolidColorBrush x:Key="FluentControlStrokeSecondaryBrush" Color="#8BFFFFFF" />
 
     <!-- ===== 布局尺寸 token ===== -->
@@ -184,14 +215,14 @@
 
     <!-- ===== Avalonia-Fluent-UI semantic color tokens (WinUI 3 token mapping) ===== -->
     <!-- Text fill -->
-    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#C4FFFFFF" />
-    <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#87FFFFFF" />
-    <SolidColorBrush x:Key="TextFillColorDisabledBrush" Color="#5CFFFFFF" />
+    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#E9ECF3" />
+    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#99A1B3" />
+    <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#646C7E" />
+    <SolidColorBrush x:Key="TextFillColorDisabledBrush" Color="#45506A" />
     <!-- Text on accent (foreground on top of accent fills) -->
-    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#000000" />
-    <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Opacity="0.9" Color="#000000" />
-    <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Opacity="0.6" Color="#000000" />
+    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Opacity="0.9" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextOnAccentFillColorDisabledBrush" Opacity="0.6" Color="#FFFFFF" />
     <!-- Control fill (semi-transparent layering) -->
     <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#0FFFFFFF" />
     <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#15FFFFFF" />
@@ -199,39 +230,39 @@
     <SolidColorBrush x:Key="ControlFillColorDisabledBrush" Color="#08FFFFFF" />
     <SolidColorBrush x:Key="ControlFillColorTransparentBrush" Color="Transparent" />
     <!-- Accent fill (button backgrounds) -->
-    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#62CDFE" />
-    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#E662CDFE" />
-    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#CC62CDFE" />
-    <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Opacity="0.35" Color="#62CDFE" />
+    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#8B7CFF" />
+    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#9B8CFF" />
+    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#7C5CFC" />
+    <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Opacity="0.35" Color="#8B7CFF" />
     <!-- Subtle fill (hover/press backgrounds) -->
-    <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#10FFFFFF" />
+    <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#1FFFFFFF" />
     <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#0BFFFFFF" />
     <SolidColorBrush x:Key="SubtleFillColorDisabledBrush" Color="#08FFFFFF" />
     <!-- Strokes -->
-    <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#12FFFFFF" />
+    <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#14FFFFFF" />
     <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="#8BFFFFFF" />
-    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#1A000000" />
+    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#1AFFFFFF" />
     <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#0FFFFFFF" />
     <SolidColorBrush x:Key="ControlStrongStrokeColorDefaultBrush" Color="#8BFFFFFF" />
     <!-- Smoke / overlay (modal dimming) -->
     <SolidColorBrush x:Key="SmokeFillColorDefaultBrush" Color="#4D000000" />
 
-    <!-- Control elevation border (gradient) — top darker, bottom lighter.
+    <!-- Control elevation border (gradient) — top lighter, bottom darker (glass edge).
          GradientStop.Color requires a Color literal (cannot use brush resource). -->
     <LinearGradientBrush x:Key="ControlElevationBorderBrush" TransformOrigin="50%,50%" StartPoint="0,0" EndPoint="0,2">
         <LinearGradientBrush.Transform>
             <ScaleTransform ScaleY="-1" />
         </LinearGradientBrush.Transform>
         <LinearGradientBrush.GradientStops>
-            <GradientStop Offset="0.5" Color="#5CFFFFFF" />
+            <GradientStop Offset="0.5" Color="#40FFFFFF" />
             <GradientStop Offset="1.0" Color="#0FFFFFFF" />
         </LinearGradientBrush.GradientStops>
     </LinearGradientBrush>
 
-    <!-- Sizing tokens -->
-    <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>
-    <CornerRadius x:Key="CardCornerRadius">8</CornerRadius>
-    <CornerRadius x:Key="OverlayCornerRadius">8</CornerRadius>
+    <!-- Sizing tokens（MiHomeHub 圆角台阶：RCtl 10 / RSm 12 / R 16 / RLg 20） -->
+    <CornerRadius x:Key="ControlCornerRadius">10</CornerRadius>
+    <CornerRadius x:Key="CardCornerRadius">16</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">16</CornerRadius>
     <Thickness x:Key="ButtonBorderThemeThickness">1</Thickness>
     <Thickness x:Key="CardBorderThickness">1</Thickness>
     <Thickness x:Key="CardPadding">16</Thickness>

@@ -12,7 +12,7 @@
         <Style Selector="Button.FluentCommandItem, ToggleButton.FluentCommandItem">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Padding" Value="12,6" />
             <Setter Property="MinHeight" Value="36" />
             <Setter Property="MinWidth" Value="40" />
@@ -82,7 +82,7 @@
         <Style Selector="Button.FluentCommandOverflow">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Width" Value="36" />
             <Setter Property="Height" Value="36" />
             <Setter Property="Padding" Value="0" />
@@ -98,10 +98,10 @@
             <Setter Property="Background" Value="{DynamicResource FluentCardBackgroundBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokeBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="4" />
             <Setter Property="MinWidth" Value="180" />
-            <Setter Property="BoxShadow" Value="0 8 24 0 #29000000" />
+            <Setter Property="BoxShadow" Value="{DynamicResource FluentPaneBoxShadow}" />
         </Style>
     </UserControl.Styles>
 
