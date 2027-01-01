@@ -197,6 +197,11 @@
     <SolidColorBrush x:Key="FluentHeroTextSecondaryBrush" Color="#C4FFFFFF" />
     <SolidColorBrush x:Key="FluentHeroTextTertiaryBrush" Color="#87FFFFFF" />
     <SolidColorBrush x:Key="FluentIconSurfaceBrush" Color="#14FFFFFF" />
+    <!-- 工具卡图标瓦片：紫→青低透渐变 + 渐变玻璃描边（MiHomeHub 图标瓦片语言） -->
+    <LinearGradientBrush x:Key="FluentToolTileBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#408B7CFF" />
+        <GradientStop Offset="1" Color="#267AD4FF" />
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="FluentTextDisabledBrush" Color="#45506A" />
     <SolidColorBrush x:Key="FluentControlStrokeSecondaryBrush" Color="#8BFFFFFF" />
 

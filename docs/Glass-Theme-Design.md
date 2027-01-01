@@ -198,6 +198,18 @@ Hero 文字维持墨蓝 `#1A2233` 系。
 
 内容区以「浮起圆角卡」悬浮在外壳之上，与侧栏、外壳拉开层次；页面自身内边距不受影响。
 
+### 6.3 其他页面玻璃装饰补齐（全面排查后）
+
+排查范围：`Pages/`（首页 / 导航演示 / 插件管理 / 设置）、`Dialogs/`、`Views/`（启动屏 / 标题栏）、`Controls/`（顶导 / 命令条）。页面与对话框无硬编码颜色，卡片均走 `FluentCard` / `FluentSettingsCard` 已自动继承玻璃 token；补齐以下漏项：
+
+| 位置 | 旧 | 新 |
+|---|---|---|
+| 工具卡图标瓦片 `FluentToolIconTile`（首页） | 平涂瓦片（深 `#14FFFFFF` / 浅 `#FFFFFFFF` 纯白贴白卡，隐形） | 新 token `FluentToolTileBrush` 紫→青低透渐变底 + `FluentHeroGlassRingBrush` 1px 渐变描边，圆角 12→16 |
+| 退出确认对话框 `ExitConfirmDialog` | 裸警告图标 | 56px 玻璃圆盘：`FluentColorWarningLight` 软底 + 语义色描边，圆角 16 |
+| 启动屏 `MainSplashWindow` / `MvvmSplashWindow` | 圆角 8 + 黑投影 `#22000000` | 圆角 12 + 墨蓝投影 `#220F172A`（照片上的黑色渐隐遮罩为功能性设计，保留） |
+
+`FluentIconSurfaceBrush` token 保留但不再被引用（可后续清理）。
+
 ## 7. 验证与预览
 
 ```powershell

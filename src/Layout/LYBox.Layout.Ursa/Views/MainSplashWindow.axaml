@@ -93,15 +93,15 @@
             Name="Backdrop"
             Margin="18"
             Padding="24"
-            CornerRadius="8"
+            CornerRadius="12"
             Theme="{DynamicResource CardBorder}"
-            BoxShadow="0 4 16 0 #22000000">
+            BoxShadow="0 4 16 0 #220F172A">
             <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="14">
                 <Border
                     Name="HeroImagePanel"
                     Grid.Row="0"
                     Height="150"
-                    CornerRadius="8"
+                    CornerRadius="12"
                     ClipToBounds="True"
                     Background="{DynamicResource FluentSubtleBrush}">
                     <Grid>

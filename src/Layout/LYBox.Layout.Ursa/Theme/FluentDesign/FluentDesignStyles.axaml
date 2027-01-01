@@ -388,12 +388,15 @@
         <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokePointeroverBrush}" />
     </Style>
 
-    <!-- 工具卡片左侧图标方块（DevToys 工具卡片图标瓦片 72x72，内含 42px 图标） -->
+    <!-- 工具卡片左侧图标方块（DevToys 工具卡片图标瓦片 72x72，内含 42px 图标；
+         玻璃化：紫→青低透渐变底 + 渐变玻璃 1px 描边，两主题图标色自动保持可读） -->
     <Style Selector="Border.FluentToolIconTile">
         <Setter Property="Width" Value="72" />
         <Setter Property="Height" Value="72" />
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Background" Value="{DynamicResource FluentIconSurfaceBrush}" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Background" Value="{DynamicResource FluentToolTileBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource FluentHeroGlassRingBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.FluentToolCardTitle">

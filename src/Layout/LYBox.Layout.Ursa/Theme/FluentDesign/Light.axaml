@@ -196,6 +196,11 @@
     <SolidColorBrush x:Key="FluentHeroTextSecondaryBrush" Color="#991A2233" />
     <SolidColorBrush x:Key="FluentHeroTextTertiaryBrush" Color="#721A2233" />
     <SolidColorBrush x:Key="FluentIconSurfaceBrush" Color="#FFFFFFFF" />
+    <!-- 工具卡图标瓦片：紫→青低透渐变 + 渐变玻璃描边（低透保证墨蓝图标可读） -->
+    <LinearGradientBrush x:Key="FluentToolTileBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#337C5CFC" />
+        <GradientStop Offset="1" Color="#1A7AD4FF" />
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="FluentTextDisabledBrush" Color="#99A1B3" />
     <SolidColorBrush x:Key="FluentControlStrokeSecondaryBrush" Color="#721A2233" />
 
