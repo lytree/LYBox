@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StaticResource x:Key="RadiusCardCornerRadius" ResourceKey="FluentBorderRadiusMedium" />
-    <StaticResource x:Key="ThicknessCardPadding" ResourceKey="FluentThicknessBaseLoose" />
+    <StaticResource x:Key="ThicknessCardPadding" ResourceKey="FluentThicknessBase" />
     <StaticResource x:Key="ThicknessCardMargin" ResourceKey="FluentThicknessExtraTight" />
     <StaticResource x:Key="ThicknessCardBorderThickness" ResourceKey="FluentBorderThicknessControl" />
 </ResourceDictionary>

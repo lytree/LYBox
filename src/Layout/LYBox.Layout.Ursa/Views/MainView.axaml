@@ -28,14 +28,12 @@
                 <Setter Property="Effect" Value="blur(10)" />
             </Style>
         </Panel.Styles>
-        <!-- 工具坞布局：左侧通高侧边栏（折叠/返回 + 搜索 + 导航 + 底部入口），右侧内容区贴边铺满。
-             顶部 Margin=48 让出 UrsaWindow TitleBar 高度，避免与标题栏重合。 -->
+        <!-- 顶部给 UrsaWindow 标题栏预留空间。 -->
         <Grid Classes.Blur="{Binding $parent[u:UrsaWindow].(u:OverlayDialogHost.IsInModalStatus)}"
               Margin="0,48,0,0"
               Background="{DynamicResource FluentShellBackgroundBrush}"
               ColumnDefinitions="Auto,*">
-            <!-- 预留列：为侧栏占位（展开 320 / 折叠 49 / 浮层与隐藏 0）。
-                 浮层态时占位为 0，侧栏改为覆盖在内容之上 -->
+            <!-- 浮层与隐藏时不预留导航宽度。 -->
             <Border Width="{Binding NavigationReservedWidth}" IsHitTestVisible="False" />
             <!-- 浮层遮罩：窄窗打开导航时覆盖内容区，点击关闭 -->
             <Button
@@ -49,6 +47,7 @@
                  窄窗且未打开浮层时完全隐藏（Hidden），顶栏由 MainWindow 补汉堡按钮唤出 -->
             <Border
                 Classes="FluentNavPane"
+                Classes.overlay="{Binding IsNavigationOverlay}"
                 Grid.ColumnSpan="2"
                 ZIndex="2"
                 HorizontalAlignment="Left"
@@ -95,7 +94,7 @@
                     <TextBox
                         Name="SearchBox"
                         Classes="FluentSearchBox"
-                        Margin="16,6,17,8"
+                        Margin="12,6,12,8"
                         HorizontalAlignment="Stretch"
                         PlaceholderText="{DynamicResource SEARCH_PLACEHOLDER}"
                         Text="{Binding SearchText, Mode=TwoWay}"
@@ -210,8 +209,8 @@
                         IsHorizontalCollapsed="{Binding IsCollapsed}"
                         ItemsSource="{Binding Menus.MenuItems}"
                         SelectedItem="{Binding SelectedMenuItem, Mode=TwoWay}"
-                        ExpandWidth="{DynamicResource FluentPaneExpandedWidth}"
-                        CollapseWidth="{DynamicResource FluentPaneCollapsedWidth}"
+                        ExpandWidth="{x:Static vm:MainViewViewModel.NavigationExpandedWidth}"
+                        CollapseWidth="{x:Static vm:MainViewViewModel.NavigationCollapsedWidth}"
                         HeaderBinding="{Binding}"
                         IconBinding="{Binding MenuIconName}"
                         SubMenuBinding="{Binding Children}">
@@ -222,6 +221,8 @@
                                     <TextBlock
                                         Grid.Column="0"
                                         VerticalAlignment="Center"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip.Tip="{Binding MenuHeader}"
                                         Text="{Binding MenuHeader}" />
                                     <Label
                                         Grid.Column="1"
@@ -238,7 +239,7 @@
                                 <PathIcon
                                     Width="16" Height="16"
                                     Data="{Binding Converter={StaticResource IconConverter}}"
-                                    Foreground="{DynamicResource FluentTextPrimaryBrush}" />
+                                    Foreground="{DynamicResource FluentAccentBrush}" />
                             </DataTemplate>
                         </u:NavMenu.IconTemplate>
                     </u:NavMenu>
@@ -272,7 +273,7 @@
                                     Width="16" Height="16"
                                     Margin="11,8,6,8"
                                     Data="{DynamicResource FluentPuzzlePiece20Regular}"
-                                    Foreground="{DynamicResource FluentTextPrimaryBrush}" />
+                                    Foreground="{DynamicResource FluentAccentBrush}" />
                                 <TextBlock
                                     Grid.Column="1"
                                     Margin="0,8,8,8"
@@ -305,7 +306,7 @@
                                     Width="16" Height="16"
                                     Margin="11,8,6,8"
                                     Data="{DynamicResource FluentSettings20Regular}"
-                                    Foreground="{DynamicResource FluentTextPrimaryBrush}" />
+                                    Foreground="{DynamicResource FluentAccentBrush}" />
                                 <TextBlock
                                     Grid.Column="1"
                                     Margin="0,8,8,8"
@@ -319,13 +320,13 @@
                 </Grid>
             </Border>
 
-            <!-- 右侧内容区：贴边铺满（页面自行负责内边距），首页由 Hero 头图 + 工具卡片网格组成 -->
+            <!-- 页面自行负责内边距，宿主统一裁剪内容区圆角。 -->
             <Border Grid.Column="1" Classes="FluentMainContentSurface">
                 <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
                     <!-- 面包屑导航（参考 DevToys）：首页 › 分组 › 当前页，仅层级页显示 -->
                     <ScrollViewer
                         IsVisible="{Binding ShowBreadcrumbs}"
-                        Margin="24,12,24,0"
+                        Margin="24,16,24,0"
                         HorizontalScrollBarVisibility="Auto"
                         VerticalScrollBarVisibility="Disabled">
                         <ItemsControl ItemsSource="{Binding Breadcrumbs}">

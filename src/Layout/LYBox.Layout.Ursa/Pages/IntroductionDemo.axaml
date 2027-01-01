@@ -31,16 +31,16 @@
                 <Grid ColumnDefinitions="Auto,*,Auto">
                     <Border Grid.Column="0" Classes="FluentToolIconTile">
                         <PathIcon
-                            Width="42" Height="42"
+                            Width="26" Height="26"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Data="{Binding IconName, Converter={StaticResource IconConverter}}"
-                            Foreground="{DynamicResource FluentTextPrimaryBrush}" />
+                            Foreground="{DynamicResource FluentAccentBrush}" />
                     </Border>
                     <StackPanel
                         Grid.Column="1"
-                        Margin="16,0,8,0"
-                        Spacing="9"
+                        Margin="12,0,8,0"
+                        Spacing="6"
                         VerticalAlignment="Center">
                         <TextBlock
                             Classes="FluentToolCardTitle"
@@ -133,31 +133,9 @@
     <Grid RowDefinitions="Auto,*">
         <Border Grid.Row="0" Classes="FluentHeroBanner">
             <Grid>
-                <!-- 装饰层（渐变玻璃）：紫辉光球 + 青副辉光 + 渐变描边大/小圆环 + 径向玻璃圆珠，
-                     装饰笔刷随主题渐变，玻璃横幅底色之上叠出层次，全部不参与命中测试 -->
                 <Canvas IsHitTestVisible="False">
-                    <Ellipse
-                        Width="340" Height="340"
-                        Canvas.Left="140" Canvas.Top="-150"
-                        Fill="{DynamicResource FluentHeroGlowBrush}" />
-                    <Ellipse
-                        Width="260" Height="260"
-                        Canvas.Right="-70" Canvas.Bottom="-90"
-                        Fill="{DynamicResource FluentHeroGlowAltBrush}" />
-                    <Ellipse
-                        Width="260" Height="260"
-                        Canvas.Right="-52" Canvas.Top="-84"
-                        Stroke="{DynamicResource FluentHeroGlassRingBrush}"
-                        StrokeThickness="28" />
-                    <Ellipse
-                        Width="112" Height="112"
-                        Canvas.Right="148" Canvas.Top="124"
-                        Fill="{DynamicResource FluentHeroGlassDotBrush}" />
-                    <Ellipse
-                        Width="72" Height="72"
-                        Canvas.Left="56" Canvas.Bottom="-30"
-                        Stroke="{DynamicResource FluentHeroGlassRingBrush}"
-                        StrokeThickness="12" />
+                    <Ellipse Width="340" Height="340" Canvas.Left="140" Canvas.Top="-150"
+                             Fill="{DynamicResource FluentHeroGlowBrush}" />
                 </Canvas>
                 <StackPanel VerticalAlignment="Center" Spacing="8">
                     <TextBlock Classes="FluentHeroTitle" Text="{Binding WelcomeTitle}" />

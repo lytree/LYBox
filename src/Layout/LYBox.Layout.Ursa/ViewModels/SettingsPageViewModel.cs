@@ -6,7 +6,7 @@ using LYBox.Plugin.Shared.Messages;
 using LYBox.Plugin.Shared.Models;
 using LYBox.Plugin.Shared.Services;
 using Avalonia.Platform.Storage;
-using Avalonia.Styling;
+using LYBox.Layout.Ursa.Theme;
 using LYBox.Layout.Core.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -100,20 +100,8 @@ public partial class SettingsPageViewModel : ViewModelBase
     {
         if (_settingsService == null) return;
 
-        var theme = _settingsService.GetValue("App.Theme");
-        if (theme != null)
-        {
-            var app = Application.Current;
-            if (app is not null)
-            {
-                app.RequestedThemeVariant = theme switch
-                {
-                    "Light" => ThemeVariant.Light,
-                    "Dark" => ThemeVariant.Dark,
-                    _ => ThemeVariant.Default
-                };
-            }
-        }
+        if (Application.Current is { } app)
+            UrsaFluentTheme.ApplyTheme(app, _settingsService.GetValue("App.Theme"));
 
         var locale = _settingsService.GetValue("App.Locale");
         if (!string.IsNullOrEmpty(locale))

@@ -39,6 +39,16 @@ public partial class UrsaFluentTheme : Styles
         LoadLocaleFromResx(systemCulture);
     }
 
+    public static void ApplyTheme(Application app, string? preference)
+    {
+        app.RequestedThemeVariant = preference switch
+        {
+            "Light" => ThemeVariant.Light,
+            "Dark" => ThemeVariant.Dark,
+            _ => ThemeVariant.Default
+        };
+    }
+
     public CultureInfo? Locale
     {
         get;

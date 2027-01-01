@@ -59,14 +59,14 @@
                     Foreground="{DynamicResource FluentColorText1}" />
             </Button>
             <Image
-                Width="16" Height="16"
+                Width="20" Height="20"
                 Source="/Assets/lybox-logo-256.png"
                 VerticalAlignment="Center" />
             <TextBlock
                 VerticalAlignment="Center"
-                FontSize="12"
+                FontSize="14"
                 FontWeight="SemiBold"
-                Foreground="{DynamicResource FluentColorText1}"
+                Foreground="{DynamicResource FluentColorText0}"
                 Text="{DynamicResource APP_TITLE}" />
         </StackPanel>
     </u:UrsaWindow.LeftContent>

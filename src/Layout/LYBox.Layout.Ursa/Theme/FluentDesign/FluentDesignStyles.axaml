@@ -17,9 +17,9 @@
         <Setter Property="Background" Value="{DynamicResource FluentCardBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="16" />
-        <Setter Property="BoxShadow" Value="0 1 2 0 #0A0F172A, 0 5 16 0 #0D0F172A" />
+        <Setter Property="BoxShadow" Value="{DynamicResource FluentCardBoxShadow}" />
         <Setter Property="Transitions">
             <Setter.Value>
                 <Transitions>
@@ -30,8 +30,8 @@
         </Setter>
     </Style>
     <Style Selector="Border.FluentCard:pointerover">
-        <Setter Property="BorderBrush" Value="{DynamicResource FluentAccentBrush}" />
-        <Setter Property="BoxShadow" Value="0 3 8 0 #140F172A, 0 10 24 0 #1A0F172A" />
+        <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokePointeroverBrush}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource FluentCardPointeroverBoxShadow}" />
     </Style>
 
     <!-- 可点击卡片 (Button) — 带 hover/press 反馈 -->
@@ -53,9 +53,8 @@
     </Style>
 
     <!-- 导航面板背景层 (Border) — 左侧导航区域（WinUI NavigationView Pane 背景） -->
-    <Style Selector="Border.FluentNavPane">
-        <Setter Property="Background" Value="{DynamicResource FluentNavPaneBackgroundBrush}" />
-        <Setter Property="BorderThickness" Value="0" />
+    <Style Selector="Border.FluentNavPane.overlay">
+        <Setter Property="Background" Value="{DynamicResource FluentFlyoutBackgroundBrush}" />
         <Setter Property="BoxShadow" Value="{DynamicResource FluentPaneBoxShadow}" />
     </Style>
 
@@ -77,14 +76,14 @@
         <Setter Property="Background" Value="{DynamicResource FluentNavigationScrimBrush}" />
     </Style>
 
-    <!-- 主内容表面 (Border) — 参考 MiHomeHub 的分层玻璃：内容以「浮起圆角卡」悬浮在
-         外壳之上，四周留缝露出外壳底色，16px 圆角 + 1px 描边 + 贴地软影，形成层次 -->
+    <!-- 主内容区与外壳之间留出间隙，所有页面共用圆角裁剪。 -->
     <Style Selector="Border.FluentMainContentSurface">
         <Setter Property="Background" Value="{DynamicResource FluentPageBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="16" />
-        <Setter Property="Margin" Value="8,4,8,8" />
+        <Setter Property="Margin" Value="0,8,12,12" />
+        <Setter Property="ClipToBounds" Value="True" />
         <Setter Property="BoxShadow" Value="{DynamicResource FluentShellContentBoxShadow}" />
     </Style>
 
@@ -354,23 +353,18 @@
         <Setter Property="Cursor" Value="Arrow" />
     </Style>
 
-    <!-- 首页头图区（Banner）— DevToys ToolGroup Hero：176px 高、主题淡紫底色、
-         右上/右下装饰圆环（由页面自行绘制），左右内边距与卡片网格的 24px 外边距对齐。 -->
+    <!-- 首页与工具分组共用标题区，长标题在窄窗内换行。 -->
     <Style Selector="Border.FluentHeroBanner">
-        <Setter Property="Background" Value="{DynamicResource FluentHeroBackgroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FluentPageBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokeBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="28,20" />
-        <Setter Property="Height" Value="176" />
-        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="24,16" />
         <Setter Property="ClipToBounds" Value="True" />
     </Style>
-    <!-- 头图主标题 — 28px SemiBold（配色随主题切换） -->
     <Style Selector="TextBlock.FluentHeroTitle">
-        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontSize" Value="24" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource FluentHeroTextPrimaryBrush}" />
-        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource FluentTextPrimaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
     <!-- 头图说明：允许窄窗换行，不使用固定高度裁切。 -->
@@ -382,9 +376,8 @@
     </Style>
     <!-- 头图版本后缀 — 位于欢迎语下方，与副标题同列 -->
     <Style Selector="TextBlock.FluentHeroVersion">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{DynamicResource FluentHeroTextTertiaryBrush}" />
-        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource FluentTextSecondaryBrush}" />
     </Style>
 
     <!-- 工具卡片（Button）— 左侧图标方块 + 右侧标题/描述，三列网格使用 -->
@@ -392,9 +385,9 @@
         <Setter Property="Background" Value="{DynamicResource FluentCardBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="20" />
-        <Setter Property="Height" Value="134" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="MinHeight" Value="108" />
         <!-- 卡片必须撑满所在网格列：UniformGrid 给的是单元格尺寸，
              卡片自身不拉伸就会按内容宽度收缩（表现为卡片挤在列左侧）。 -->
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -404,8 +397,8 @@
         <Setter Property="Transitions">
             <Setter.Value>
                 <Transitions>
-                    <BrushTransition Property="Background" Duration="0:0:0.12" />
-                    <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+                    <BrushTransition Property="Background" Duration="0:0:0.15" />
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
                 </Transitions>
             </Setter.Value>
         </Setter>
@@ -420,30 +413,30 @@
         <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokePointeroverBrush}" />
     </Style>
 
-    <!-- 工具卡片左侧图标方块（DevToys 工具卡片图标瓦片 72x72，内含 42px 图标；
-         玻璃化：紫→青低透渐变底 + 渐变玻璃 1px 描边，两主题图标色自动保持可读） -->
+    <!-- 图标底色随深浅主题切换。 -->
     <Style Selector="Border.FluentToolIconTile">
-        <Setter Property="Width" Value="72" />
-        <Setter Property="Height" Value="72" />
-        <Setter Property="CornerRadius" Value="16" />
-        <Setter Property="Background" Value="{DynamicResource FluentToolTileBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource FluentHeroGlassRingBrush}" />
+        <Setter Property="Width" Value="48" />
+        <Setter Property="Height" Value="48" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Background" Value="{DynamicResource FluentColorPrimaryLight}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="TextBlock.FluentToolCardTitle">
-        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource FluentColorText0}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="2" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
     <Style Selector="TextBlock.FluentToolCardDescription">
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{DynamicResource FluentColorText2}" />
+        <Setter Property="Foreground" Value="{DynamicResource FluentColorText1}" />
         <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="MaxLines" Value="5" />
+        <Setter Property="MaxLines" Value="2" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-        <Setter Property="Margin" Value="0,3,0,0" />
     </Style>
 
     <!-- ===== 工具页规范（参考 DevToys ToolPage.razor：24px 标题 + 右上工具条 + 页面内边距） =====
@@ -595,34 +588,25 @@
     <Style Selector="Button.FluentNavFooterItem:pressed /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource FluentSubtlePressedBrush}" />
     </Style>
-    <!-- 当前页对应的页脚入口：与导航项选中态一致的中性底色 -->
+    <!-- 导航与底部入口共用选中态，焦点移动后仍保留当前页提示。 -->
     <Style Selector="Button.FluentNavFooterItem.selected /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource FluentSubtleHoverBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FluentNavItemSelectedBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource FluentAccentBrush}" />
     </Style>
-
-    <!-- ===== 侧栏导航（参考 DevToys NavBarItem / ListBoxItem） ===== -->
-
-    <!-- 选中采用中性底色 + 独立 3x16 圆角强调指示条，图标/文字保持主文本色 -->
-    <Style Selector="u|NavMenuItem">
-        <Setter Property="Foreground" Value="{DynamicResource FluentTextPrimaryBrush}" />
-    </Style>
-    <Style Selector="u|NavMenuItem:selected">
-        <Setter Property="Foreground" Value="{DynamicResource FluentTextPrimaryBrush}" />
+    <Style Selector="Button.FluentNavFooterItem.selected:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource FluentNavItemSelectedHoverBrush}" />
     </Style>
     <Style Selector="u|NavMenuItem /template/ Border#PART_Border">
         <Setter Property="BorderThickness" Value="0" />
     </Style>
-    <Style Selector="u|NavMenuItem:selected /template/ Border#PART_Border">
-        <Setter Property="Background" Value="{DynamicResource FluentSubtleHoverBrush}" />
-    </Style>
-    <Style Selector="u|NavMenuItem:selected:pointerover /template/ Border#PART_Border">
-        <Setter Property="Background" Value="{DynamicResource FluentSubtleHoverBrush}" />
-    </Style>
-    <Style Selector="u|NavMenuItem:selected:focus /template/ Border#PART_Border">
-        <Setter Property="Background" Value="{DynamicResource FluentSubtleHoverBrush}" />
-    </Style>
     <Style Selector="u|NavMenuItem /template/ Border#PART_Border:pointerover">
         <Setter Property="Background" Value="{DynamicResource FluentSubtleHoverBrush}" />
+    </Style>
+    <Style Selector="u|NavMenuItem:selected /template/ Border#PART_Border">
+        <Setter Property="Background" Value="{DynamicResource FluentNavItemSelectedBackgroundBrush}" />
+    </Style>
+    <Style Selector="u|NavMenuItem:selected /template/ Border#PART_Border:pointerover">
+        <Setter Property="Background" Value="{DynamicResource FluentNavItemSelectedHoverBrush}" />
     </Style>
     <Style Selector="u|NavMenuItem:selected /template/ Border#PART_SelectionIndicator">
         <Setter Property="IsVisible" Value="True" />
@@ -637,21 +621,21 @@
         <Setter Property="Background" Value="{DynamicResource FluentAccentBrush}" />
     </Style>
 
-    <!-- 标题文字：主文本色、垂直居中；选中不改变字号字重 -->
+    <!-- 标题和图标分开着色，选中时保留原字号。 -->
     <Style Selector="u|NavMenuItem /template/ ContentPresenter#PART_HeaderPresenter">
-        <Setter Property="Foreground" Value="{DynamicResource FluentTextPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource FluentTextSecondaryBrush}" />
         <Setter Property="Padding" Value="0,8,8,8" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="u|NavMenuItem:selected:focus /template/ ContentPresenter#PART_HeaderPresenter">
-        <Setter Property="Foreground" Value="{DynamicResource FluentTextPrimaryBrush}" />
+    <Style Selector="u|NavMenuItem:selected /template/ ContentPresenter#PART_HeaderPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource FluentAccentBrush}" />
     </Style>
 
     <!-- 图标位置一致（折叠/展开均左对齐）：两种状态下 16px 图标的左缘都落在 16px 轴线，
          与顶部汉堡/搜索按钮同一轴心。展开态由 Ursa 模板固定内缩，用位移补偿 3px；
          折叠态经 padding 校准后已对齐，位移归零 -->
     <Style Selector="u|NavMenuItem /template/ ContentPresenter#PART_IconPresenter">
-        <Setter Property="Padding" Value="8,8,16,8" />
+        <Setter Property="Padding" Value="8,8,10,8" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="RenderTransform">
@@ -681,7 +665,7 @@
     <Style Selector="u|NavMenuItem /template/ PathIcon#PART_ExpanderIcon">
         <Setter Property="Width" Value="12" />
         <Setter Property="Height" Value="12" />
-        <Setter Property="Margin" Value="10,0" />
+        <Setter Property="Margin" Value="4,0,8,0" />
         <Setter Property="Foreground" Value="{DynamicResource FluentTextSecondaryBrush}" />
     </Style>
 
@@ -695,7 +679,7 @@
         <Setter Property="Background" Value="{DynamicResource FluentCardBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="16,12" />
         <Setter Property="MinHeight" Value="56" />
         <Setter Property="Transitions">
@@ -708,10 +692,10 @@
         </Setter>
     </Style>
     <Style Selector="Border.FluentSettingsCard:pointerover">
-        <Setter Property="Background" Value="{DynamicResource FluentSubtleHoverBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FluentCardBackgroundPointeroverBrush}" />
     </Style>
     <Style Selector="Border.FluentSettingsCard:pressed">
-        <Setter Property="Background" Value="{DynamicResource FluentSubtlePressedBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FluentCardBackgroundPressedBrush}" />
     </Style>
 
     <!-- 可点击的 SettingsCard（包装在 Button 上） -->
@@ -719,18 +703,18 @@
         <Setter Property="Background" Value="{DynamicResource FluentCardBackgroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokeBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="16,12" />
         <Setter Property="MinHeight" Value="56" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
     <Style Selector="Button.FluentSettingsCard:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource FluentSubtleHoverBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FluentCardBackgroundPointeroverBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource FluentCardStrokeBrush}" />
     </Style>
     <Style Selector="Button.FluentSettingsCard:pressed /template/ ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource FluentSubtlePressedBrush}" />
+        <Setter Property="Background" Value="{DynamicResource FluentCardBackgroundPressedBrush}" />
     </Style>
 
     <!-- SettingsCard 标题（左主标题） -->
@@ -742,7 +726,7 @@
     <!-- SettingsCard 描述（左副标题） -->
     <Style Selector="TextBlock.FluentSettingsCardDescription">
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{DynamicResource FluentColorText2}" />
+        <Setter Property="Foreground" Value="{DynamicResource FluentColorText1}" />
         <Setter Property="Margin" Value="0,2,0,0" />
     </Style>
     <!-- SettingsCard Header 图标（左侧 IconPresenter） -->

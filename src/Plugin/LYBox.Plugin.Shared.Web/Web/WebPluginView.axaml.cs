@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -130,6 +131,8 @@ public partial class WebPluginView : UserControl
         {
             _topLevel = top;
             top.ActualThemeVariantChanged += OnTopLevelThemeChanged;
+            if (Application.Current?.PlatformSettings is { } settings)
+                settings.ColorValuesChanged += OnPlatformColorsChanged;
         }
 
         PluginWebViewLayerGuard.SuppressionChanged += OnLayerSuppressionChanged;
@@ -144,6 +147,8 @@ public partial class WebPluginView : UserControl
         if (_topLevel is not null)
         {
             _topLevel.ActualThemeVariantChanged -= OnTopLevelThemeChanged;
+            if (Application.Current?.PlatformSettings is { } settings)
+                settings.ColorValuesChanged -= OnPlatformColorsChanged;
             _topLevel = null;
         }
         if (_webView is not null)
@@ -525,22 +530,25 @@ public partial class WebPluginView : UserControl
             _webHost.RevokeSession(_webSession);
             _webSession = _webHost.CreateSession(pluginId);
 
-            await _host.InitializeAsync().ConfigureAwait(false);
+            // 主题独立于 RPC 握手，后续 WebView 调用也需留在 UI 线程。
+            await ApplyThemeAsync();
+            await _host.InitializeAsync();
             var pidJson = JsonSerializer.Serialize(pluginId);
             var sessionJson = JsonSerializer.Serialize(_webSession);
             await _transport.ExecuteScriptAsync(
                 $"window.__lybox && window.__lybox.configureRuntime({pidJson},{sessionJson});" +
-                $"window.__lybox && window.__lybox.startSse({pidJson},{sessionJson});").ConfigureAwait(false);
-            await _host.InjectBindingsAsync().ConfigureAwait(false);
-
-            // 文档就绪后立即写入宿主当前主题，避免插件页面按系统主题先渲染一帧
-            await ApplyThemeAsync().ConfigureAwait(false);
+                $"window.__lybox && window.__lybox.startSse({pidJson},{sessionJson});");
+            await _host.InjectBindingsAsync();
         }
         catch
         {
             // 页面已销毁、导航已切换或 WebView 未就绪，忽略旧文档回调
         }
     }
+
+    // 等主题资源提供程序处理完同一轮系统通知，再读取新的强调色。
+    private void OnPlatformColorsChanged(object? sender, PlatformColorValues e) =>
+        Dispatcher.UIThread.Post(() => _ = ApplyThemeAsync());
 
     /// <summary>宿主主题切换：把新的浅/深色同步到已加载的插件文档。</summary>
     private void OnTopLevelThemeChanged(object? sender, EventArgs e) => _ = ApplyThemeAsync();
@@ -555,15 +563,25 @@ public partial class WebPluginView : UserControl
     /// </remarks>
     private async Task ApplyThemeAsync()
     {
-        if (_transport is null)
+        if (_transport is null || _topLevel is null)
             return;
 
-        var themeName = _topLevel?.ActualThemeVariant == ThemeVariant.Dark ? "dark" : "light";
+        var theme = _topLevel.ActualThemeVariant;
+        var themeName = theme == ThemeVariant.Dark ? "dark" : "light";
         try
         {
-            await _transport
-                .ExecuteScriptAsync($"document.documentElement.setAttribute('data-lybox-theme','{themeName}');")
-                .ConfigureAwait(false);
+            var script = $"document.documentElement.setAttribute('data-lybox-theme','{themeName}');";
+            if (Application.Current?.TryGetResource("FluentAccentColor", theme, out var value) == true
+                && value is Color color)
+            {
+                var rgb = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+                script += $"""
+                    document.documentElement.style.setProperty('--avalonia-primary','{rgb}');
+                    document.documentElement.style.setProperty('--avalonia-primaryHover','{rgb}e6');
+                    document.documentElement.style.setProperty('--avalonia-primaryActive','{rgb}cc');
+                    """;
+            }
+            await _transport.ExecuteScriptAsync(script).ConfigureAwait(false);
         }
         catch
         {

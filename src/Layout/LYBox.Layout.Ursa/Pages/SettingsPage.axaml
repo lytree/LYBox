@@ -8,7 +8,7 @@
 			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
 	<DockPanel>
 		<!-- Fluent Footer Action Bar -->
-		<Border DockPanel.Dock="Bottom" Classes="FluentCard" Padding="16,12" Margin="36,0,36,0"
+		<Border DockPanel.Dock="Bottom" Classes="FluentCard" Padding="16,12" Margin="24,0,24,12"
 				BorderThickness="0,1,0,0" BoxShadow="0 0 0 0 Transparent">
 			<Grid ColumnDefinitions="*,Auto,Auto">
 				<TextBlock Grid.Column="0" Text="{Binding SaveStatusText}" Classes="FluentCaption" VerticalAlignment="Center"
@@ -22,7 +22,7 @@
 		</Border>
 
 		<ScrollViewer VerticalScrollBarVisibility="Auto">
-			<StackPanel Margin="36,24" Spacing="16">
+			<StackPanel Margin="24" Spacing="16">
 				<!-- Fluent Page Header -->
 				<StackPanel Classes="FluentPageHeader">
 					<TextBlock Text="{DynamicResource SETTINGS_TITLE}" Classes="FluentLargeTitle" />

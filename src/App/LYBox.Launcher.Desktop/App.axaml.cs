@@ -11,6 +11,7 @@ using LYBox.Plugin.Shared.Web;
 using LYBox.Layout.Core.Data;
 using LYBox.Layout.Core.Services;
 using LYBox.Layout.Ursa.Services;
+using LYBox.Layout.Ursa.Theme;
 using LYBox.Layout.Ursa.ViewModels;
 using LYBox.Layout.Ursa.Views;
 using Microsoft.EntityFrameworkCore;
@@ -178,6 +179,7 @@ public partial class App : Application
         DumpHostPaths(logger);
 
         InitializeDatabase();
+        UrsaFluentTheme.ApplyTheme(this, ServiceProvider.GetRequiredService<ISettingsService>().GetValue("App.Theme"));
         InitializeLocalization();
         PruneOrphanedPluginSettings(pluginLoader);
 

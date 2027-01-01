@@ -42,15 +42,16 @@ public partial class MainViewViewModel : ViewModelBase
     /// </summary>
     [ObservableProperty] private bool _isNavigationOverlay;
 
-    /// <summary>侧边栏为内容区预留的宽度：浮层/隐藏时 0，折叠 49，展开 320。</summary>
+    /// <summary>侧边栏为内容区预留的宽度：浮层或隐藏时不占位。</summary>
     public double NavigationReservedWidth => IsSidebarHidden || IsNavigationOverlay
         ? 0
         : IsCollapsed ? NavigationCollapsedWidth : NavigationExpandedWidth;
 
     private const double NavigationHiddenThreshold = 640;
     private const double NavigationOverlayThreshold = 1008;
-    private const double NavigationExpandedWidth = 320;
-    private const double NavigationCollapsedWidth = 49;
+    // 与 NavMenu 共用尺寸，避免展开时遮挡插件内容。
+    public const double NavigationExpandedWidth = 240;
+    public const double NavigationCollapsedWidth = 49;
 
     /// <summary>最近一次已知的窗口宽度（默认按展开态初始化）。</summary>
     private double _navigationWidth = 1180;

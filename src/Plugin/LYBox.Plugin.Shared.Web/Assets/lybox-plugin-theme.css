@@ -1,10 +1,8 @@
 /**
  * LYBox Web 插件 Fluent 主题样式（CSS Custom Properties 桥接）
  *
- * 通过 CSS 变量把宿主 Fluent 设计令牌（前景/背景/边框/语义色/圆角/间距/阴影）
- * 暴露给浏览器端的前端框架。宿主侧在导航完成 / 主题切换时调用
- * LyboxPluginTheme.applyFromAvalonia(...) 把当前主题色板同步过来；
- * 浏览器 mock 模式下由 lybox-mock 直接注入等价色板。
+ * WebPluginView 在导航完成和主题切换时设置 data-lybox-theme。
+ * 浏览器预览跟随系统设置，独立配色可通过 --avalonia-* 覆盖。
  *
  * 设计原则：
  *  - 默认采用 light/dark 双主题，由 prefers-color-scheme 触发，
@@ -19,26 +17,24 @@
     "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", sans-serif);
   font-synthesis: none;
 
-  /* —— 主题色板（来自宿主 Fluent 主题，fallback 为 LYBox 默认浅色） —— */
-  --lybox-color-background: var(--avalonia-background, #f3f3f3);
-  --lybox-color-surface:    var(--avalonia-surface,    #ffffff);
-  --lybox-color-surface-alt: var(--avalonia-surfaceAlt, #fdfdfd);
-  --lybox-color-border:     var(--avalonia-border,     rgba(0, 0, 0, 0.16));
-  --lybox-color-border-soft: var(--avalonia-borderSoft, rgba(0, 0, 0, 0.06));
-  --lybox-color-text:       var(--avalonia-text,       #1a1a1a);
-  --lybox-color-muted:      var(--avalonia-muted,      #616161);
-  --lybox-color-primary:    var(--avalonia-primary,    #005fb8);
-  --lybox-color-primary-hover:  var(--avalonia-primaryHover,  #196ec1);
-  --lybox-color-primary-active: var(--avalonia-primaryActive, #00549f);
-  --lybox-color-on-primary: var(--avalonia-onPrimary,   #ffffff);
-  --lybox-color-danger:     var(--avalonia-danger,     #c42b1c);
-  --lybox-color-success:    var(--avalonia-success,    #107c10);
-  --lybox-color-warning:    var(--avalonia-warning,    #c19c00);
-  --lybox-color-info:       var(--avalonia-info,       #0078d4);
-
-  /* —— 代码块 —— */
-  --lybox-color-code-background: var(--avalonia-codeBackground, #162033);
-  --lybox-color-code-text:       var(--avalonia-codeText,       #dbe8ff);
+  /* 保留 SDK 原有的浅色和深色色板，颜色跟随页面的 color-scheme。 */
+  --lybox-color-background: var(--avalonia-background, light-dark(#f3f3f3, #202020));
+  --lybox-color-surface: var(--avalonia-surface, light-dark(#ffffff, #2d2d2d));
+  --lybox-color-surface-alt: var(--avalonia-surfaceAlt, light-dark(#fdfdfd, #292929));
+  --lybox-color-border: var(--avalonia-border, light-dark(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.16)));
+  --lybox-color-border-soft: var(--avalonia-borderSoft, light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09)));
+  --lybox-color-text: var(--avalonia-text, light-dark(#1a1a1a, #ffffff));
+  --lybox-color-muted: var(--avalonia-muted, light-dark(#616161, rgba(255, 255, 255, 0.6)));
+  --lybox-color-primary: var(--avalonia-primary, light-dark(#005fb8, #60cdff));
+  --lybox-color-primary-hover: var(--avalonia-primaryHover, light-dark(#196ec1, #78d4ff));
+  --lybox-color-primary-active: var(--avalonia-primaryActive, light-dark(#00549f, #38b0f0));
+  --lybox-color-on-primary: var(--avalonia-onPrimary, light-dark(#ffffff, #000000));
+  --lybox-color-danger: var(--avalonia-danger, light-dark(#c42b1c, #ff99a4));
+  --lybox-color-success: var(--avalonia-success, light-dark(#107c10, #6ccb5f));
+  --lybox-color-warning: var(--avalonia-warning, light-dark(#c19c00, #fce100));
+  --lybox-color-info: var(--avalonia-info, light-dark(#0078d4, #60cdff));
+  --lybox-color-code-background: var(--avalonia-codeBackground, light-dark(#162033, #0d1117));
+  --lybox-color-code-text: var(--avalonia-codeText, light-dark(#dbe8ff, #e6edf3));
 
   /* —— 间距 / 圆角 / 阴影 —— */
   --lybox-space-1: 4px;
@@ -83,35 +79,8 @@ a:focus-visible {
 a { color: var(--lybox-color-primary); }
 a:hover { color: var(--lybox-color-primary-hover); }
 
-/* —— 强制深色主题（宿主深色模式或 prefers-color-scheme 暗色） —— */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-lybox-theme="light"]) {
-    --lybox-color-background: var(--avalonia-background, #202020);
-    --lybox-color-surface:    var(--avalonia-surface,    #2d2d2d);
-    --lybox-color-surface-alt: var(--avalonia-surfaceAlt, #292929);
-    --lybox-color-border:     var(--avalonia-border,     rgba(255, 255, 255, 0.16));
-    --lybox-color-border-soft: var(--avalonia-borderSoft, rgba(255, 255, 255, 0.09));
-    --lybox-color-text:       var(--avalonia-text,       #ffffff);
-    --lybox-color-muted:      var(--avalonia-muted,      rgba(255, 255, 255, 0.6));
-    --lybox-color-primary:    var(--avalonia-primary,    #60cdff);
-    --lybox-color-primary-hover:  var(--avalonia-primaryHover,  #78d4ff);
-    --lybox-color-primary-active: var(--avalonia-primaryActive, #38b0f0);
-    --lybox-color-on-primary: var(--avalonia-onPrimary,   #000000);
-    --lybox-color-danger:     var(--avalonia-danger,     #ff99a4);
-    --lybox-color-success:    var(--avalonia-success,    #6ccb5f);
-    --lybox-color-warning:    var(--avalonia-warning,    #fce100);
-    --lybox-color-info:       var(--avalonia-info,       #60cdff);
-    --lybox-color-code-background: var(--avalonia-codeBackground, #0d1117);
-    --lybox-color-code-text:       var(--avalonia-codeText,       #e6edf3);
-  }
-}
-
-/* —— 浅色强制（data-lybox-theme="light"） —— */
-:root[data-lybox-theme="light"] {
-  --lybox-color-background: var(--avalonia-background, #f3f3f3);
-  --lybox-color-surface:    var(--avalonia-surface,    #ffffff);
-  --lybox-color-text:       var(--avalonia-text,       #1a1a1a);
-}
+:root[data-lybox-theme="light"] { color-scheme: light; }
+:root[data-lybox-theme="dark"] { color-scheme: dark; }
 
 /* —— 减少动画偏好 —— */
 @media (prefers-reduced-motion: reduce) {

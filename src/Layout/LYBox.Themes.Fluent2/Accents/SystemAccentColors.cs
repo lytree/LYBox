@@ -38,6 +38,22 @@ internal sealed class SystemAccentColors : ResourceProvider
     {
         if (key is string strKey)
         {
+            // LYBox 的原生控件与 Web 插件共用 Fluent 2 的主题色阶。
+            // 无系统配色时交回 Ursa 的浅色 / 深色资源字典。
+            if (strKey is "FluentAccentColor" or "FluentAccentPointeroverColor" or "FluentAccentPressedColor"
+                && GetFromOwner(Owner) is not null)
+            {
+                EnsureColors();
+                var accent = theme == ThemeVariant.Dark ? _systemAccentColorLight2 : _systemAccentColorDark1;
+                value = strKey switch
+                {
+                    "FluentAccentPointeroverColor" => Color.FromArgb(230, accent.R, accent.G, accent.B),
+                    "FluentAccentPressedColor" => Color.FromArgb(204, accent.R, accent.G, accent.B),
+                    _ => accent
+                };
+                return true;
+            }
+
             if (strKey.Equals(AccentKey, StringComparison.InvariantCulture))
             {
                 EnsureColors();
