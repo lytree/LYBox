@@ -1,8 +1,6 @@
 # LYBox 文档总索引
 
-`docs/` 目录下所有文档按主题分组。当前代码版本：`2.3.0-preview.3`。
-
-> **状态说明**：上一轮"重新整理文档"任务中已重写 5 份（USAGE / FAQ / WEBVIEW_IPC / Plugin-Implementation-Analysis / Plugin-SDK-Optimization-Analysis）并新增 INDEX。当前 14 份文档均保留并定位清晰——不再有"⚠️ 旧"的过时文档；Plugin-Components-Guide 与 Plugin-API-Reference、WebView-IPC-Guide 与 WEBVIEW_IPC 互补分工（非冗余）。
+`docs/` 目录下的文档按主题分组。当前宿主与 SDK 版本见 [version.props](../version.props)。SDK 3.0 设计基线已定稿，暂不实施。现有插件请使用第 2 节的开发参考。
 
 ---
 
@@ -37,10 +35,13 @@
 |---|---|
 | [Plugin-Implementation-Analysis.md](Plugin-Implementation-Analysis.md) | 宿主 / SDK / 插件侧当前实现现状、强制约束（热加载禁用、原生资源释放、Web 插件契约、SDK 兼容性） |
 | [Plugin-SDK-Optimization-Analysis.md](Plugin-SDK-Optimization-Analysis.md) | SDK 4 个包的边界与职责、简化原则、目录结构、关键依赖版本表 |
+| [SDK 3.0 架构设计](Plugin-SDK-3.0-Design.md) | 设计基线，涵盖能力组合、包边界和页面生命周期 |
+| [SDK 3.0 公共 API](Plugin-SDK-3.0-API.md) | 原生、Web、CLI 接口设计与开发示例 |
+| [SDK 3.0 迁移计划](Plugin-SDK-3.0-Migration.md) | 双仓库分阶段实施、验收标准与升级回退 |
 | [WebHost-Optimization-Design.md](WebHost-Optimization-Design.md) | WebHost 优化设计方案（**设计中，未实施** —— 含破坏性变更 BC-1~BC-7、五阶段规划 S1~S5） |
 | [Glass-Theme-Design.md](Glass-Theme-Design.md) | 玻璃拟态主题设计与配色对照（参考 MiHomeHub；深浅双主题旧值→新值全量对照表、圆角台阶、内容区浮起布局、兼容性说明） |
 
-> 三者分工：
+> 现有实现与专项设计文档分工：
 > - **Implementation-Analysis**：**当前实现**是什么（与代码同步）
 > - **SDK-Optimization-Analysis**：SDK **包结构与简化原则**（与代码同步）
 > - **WebHost-Optimization-Design**：**未来优化方案**（不实施，仅讨论）
@@ -85,7 +86,7 @@
 
 | 文档 | 行数 | 角色 |
 |---|---|---|
-| [INDEX.md](INDEX.md) | 84 | 总索引（本文档） |
+| [INDEX.md](INDEX.md) | 105 | 总索引（本文档） |
 | [USAGE.md](USAGE.md) | 163 | 功能与命令速查 |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | 351 | 仓库边界 / 分层 / 启动流程 / 构建调试 |
 | [FAQ.md](FAQ.md) | 262 | 24 个常见问题（按场景分组） |
@@ -95,6 +96,9 @@
 | [Plugin-Upgrade-Evaluation.md](Plugin-Upgrade-Evaluation.md) | 101 | 安装 / 升级 / 卸载 + 数据目录约定 |
 | [Plugin-Implementation-Analysis.md](Plugin-Implementation-Analysis.md) | 141 | 当前实现现状（与代码同步） |
 | [Plugin-SDK-Optimization-Analysis.md](Plugin-SDK-Optimization-Analysis.md) | 147 | SDK 包边界与简化原则 |
+| [Plugin-SDK-3.0-Design.md](Plugin-SDK-3.0-Design.md) | 80 | SDK 3.0 架构设计基线 |
+| [Plugin-SDK-3.0-API.md](Plugin-SDK-3.0-API.md) | 168 | 公共 API 设计与示例 |
+| [Plugin-SDK-3.0-Migration.md](Plugin-SDK-3.0-Migration.md) | 127 | 双仓库迁移与验收计划 |
 | [WebHost-Optimization-Design.md](WebHost-Optimization-Design.md) | 251 | WebHost 优化方案（设计中，未实施） |
 | [WEBVIEW_IPC.md](WEBVIEW_IPC.md) | 171 | WebView IPC 实现速查 |
 | [WebView-IPC-Guide.md](WebView-IPC-Guide.md) | 1084 | WebView IPC 详细使用指南 |
