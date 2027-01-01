@@ -63,23 +63,10 @@
                 BorderBrush="{TemplateBinding BorderBrush}"
                 CornerRadius="4"
                 Cursor="Hand">
-                <Panel>
-                    <!-- 选中指示条：参考 DevToys ListBoxItem 的 3x16 圆角竖条（垂直居中），
-                         由 FluentDesignStyles 中的 :selected 样式控制显隐 -->
-                    <Border
-                        Name="PART_SelectionIndicator"
-                        Width="3" Height="16"
-                        Margin="5,0,0,0"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
-                        Background="{DynamicResource FluentAccentBrush}"
-                        CornerRadius="3"
-                        IsVisible="False"
-                        IsHitTestVisible="False" />
-                    <Grid
-                        Name="PART_RootGrid"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Center">
+                <Grid
+                    Name="PART_RootGrid"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center">
                         <Grid.Margin>
                             <MultiBinding Converter="{converters:NavMenuMarginConverter}">
                                 <Binding Path="SubMenuIndent" RelativeSource="{RelativeSource TemplatedParent}" />
@@ -110,7 +97,7 @@
                             Name="PART_ExpanderIcon"
                             Grid.Column="2"
                             Theme="{StaticResource InnerPathIcon}"
-                            Margin="10,0"
+                            Margin="4,0,8,0"
                             Data="{DynamicResource NavigationMenuItemExpandIconGlyph}"
                             Foreground="{DynamicResource NavigationMenuItemExpandIconForeground}">
                             <PathIcon.Transitions>
@@ -137,9 +124,20 @@
                                 <StackPanel Name="PART_OverflowPanel" />
                             </Border>
                         </Popup>
-                    </Grid>
-                </Panel>
+                </Grid>
             </Border>
+            <!-- 指示条与 item 外层同列，避免随内容缩进或被裁剪；样式控制选中显隐。 -->
+            <Border
+                Name="PART_SelectionIndicator"
+                Grid.Row="0"
+                Width="1" Height="16"
+                Margin="5,0,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Background="{DynamicResource FluentAccentBrush}"
+                CornerRadius="1"
+                IsVisible="False"
+                IsHitTestVisible="False" />
             <LayoutTransformControl Grid.Row="1" RenderTransformOrigin="0.5,0">
                 <ItemsPresenter
                     Name="PART_ItemsPresenter"

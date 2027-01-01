@@ -22,14 +22,14 @@ public sealed class PluginHostEnvironment : IPluginHostEnvironment, IDisposable
     private readonly ILoggerFactory _pluginLoggerFactory;
     private readonly string _pluginId;
 
-    public string AppBaseDirectory => AppContext.BaseDirectory;
-    public string HostDataRoot => PluginDataDirectoryProvider.ResolveHostDataRoot();
+    public string AppBaseDirectory => ApplicationPaths.Current.AppBaseDirectory;
+    public string HostDataRoot => ApplicationPaths.Current.DataRoot;
 
     public string LogsDirectory
     {
         get
         {
-            var dir = Path.Combine(AppBaseDirectory, WellKnownPaths.LogsSubDir);
+            var dir = ApplicationPaths.Current.LogsDirectory;
             Directory.CreateDirectory(dir);
             return dir;
         }
@@ -80,8 +80,7 @@ public sealed class PluginHostEnvironment : IPluginHostEnvironment, IDisposable
         }
     }
 
-    public bool IsPortableMode =>
-        !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(PluginDataDirectoryProvider.DataRootEnvironmentVariable));
+    public bool IsPortableMode => ApplicationPaths.Current.IsPortableMode;
 
     /// <summary>
     /// 为指定插件构造独立的 <see cref="ILoggerFactory"/>：
@@ -90,7 +89,7 @@ public sealed class PluginHostEnvironment : IPluginHostEnvironment, IDisposable
     static ILoggerFactory BuildLoggerFactory(string pluginId)
     {
         var dir = Path.Combine(
-            Path.Combine(AppContext.BaseDirectory, WellKnownPaths.LogsSubDir),
+            ApplicationPaths.Current.LogsDirectory,
             WellKnownPaths.PluginsSubDir,
             SafeDirName(pluginId));
         Directory.CreateDirectory(dir);

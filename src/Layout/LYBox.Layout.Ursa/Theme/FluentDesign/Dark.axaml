@@ -267,5 +267,8 @@
     <Thickness x:Key="CardBorderThickness">1</Thickness>
     <Thickness x:Key="CardPadding">16</Thickness>
     <Thickness x:Key="ButtonPadding">16,8</Thickness>
+    <Thickness x:Key="FluentHomePagePadding">24,20,24,24</Thickness>
+    <StaticResource x:Key="FluentCardCornerRadius" ResourceKey="CardCornerRadius" />
+    <StaticResource x:Key="FluentControlCornerRadius" ResourceKey="ControlCornerRadius" />
 
 </ResourceDictionary>

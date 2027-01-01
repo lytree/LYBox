@@ -28,6 +28,7 @@ public static class RpcEnvelope
     public const char PrefixCall = 'C';
     public const char PrefixEvent = 'E';
     public const char PrefixChannelClose = 'X';
+    public const char PrefixCancel = 'K';
 
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -56,6 +57,14 @@ public sealed record CallMessage
 
     [JsonIgnore]
     public bool IsCanonical => Version == 2 || string.Equals(Kind, "plugin-rpc-call", StringComparison.Ordinal);
+}
+
+/// <summary>JS→C# 调用取消消息。</summary>
+public sealed record CancelMessage
+{
+    [JsonPropertyName("id")] public string? Id { get; init; }
+    [JsonPropertyName("callbackId")] public string? CallbackId { get; init; }
+    [JsonPropertyName("pluginId")] public string? PluginId { get; init; }
 }
 
 /// <summary>JS→C# 事件消息。</summary>

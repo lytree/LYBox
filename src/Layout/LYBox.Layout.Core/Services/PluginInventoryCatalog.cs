@@ -8,7 +8,7 @@ internal static class PluginInventoryCatalog
 {
     public static IReadOnlyDictionary<string, PluginInfo> ReadManagedPlugins(string? pluginsDirectory = null)
     {
-        var root = Path.GetFullPath(pluginsDirectory ?? Path.Combine(AppContext.BaseDirectory, "plugins"));
+        var root = Path.GetFullPath(pluginsDirectory ?? ApplicationPaths.Current.PluginsDirectory);
         var plugins = new Dictionary<string, PluginInfo>(StringComparer.Ordinal);
         if (!Directory.Exists(root))
             return plugins;

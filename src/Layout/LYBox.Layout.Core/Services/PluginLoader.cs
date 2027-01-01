@@ -19,6 +19,8 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
 
     private readonly Dictionary<string, PluginEntry> _entries = [];
     private readonly string _pluginsDirectory;
+    private readonly ApplicationPaths? _paths;
+    private readonly PluginDataDirectoryMap _dataDirectoryMap;
     private readonly string? _extraPluginPath;
     private readonly bool _loadExtraPlugins;
     private readonly bool _persistManifestChanges;
@@ -47,10 +49,14 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
         string? pluginsDirectory,
         IEnumerable<PluginInfo>? seedPlugins,
         bool loadExtraPlugins,
-        bool persistManifestChanges)
+        bool persistManifestChanges,
+        ApplicationPaths? paths = null,
+        PluginDataDirectoryMap? dataDirectoryMap = null)
     {
+        _paths = paths;
+        _dataDirectoryMap = dataDirectoryMap ?? new PluginDataDirectoryMap();
         _pluginsDirectory = Path.GetFullPath(
-            pluginsDirectory ?? Path.Combine(AppContext.BaseDirectory, "plugins"));
+            pluginsDirectory ?? (paths ?? ApplicationPaths.Current).PluginsDirectory);
         _loadExtraPlugins = loadExtraPlugins;
         _persistManifestChanges = persistManifestChanges;
         _extraPluginPath = loadExtraPlugins
@@ -86,15 +92,39 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
     /// </summary>
     public static PluginLoader CreateTransient(
         IEnumerable<PluginInfo> plugins,
-        string? pluginsDirectory = null)
+        string? pluginsDirectory = null,
+        ApplicationPaths? paths = null,
+        bool persistManifestChanges = false,
+        PluginDataDirectoryMap? dataDirectoryMap = null)
     {
         ArgumentNullException.ThrowIfNull(plugins);
         return new PluginLoader(
             pluginsDirectory,
             plugins,
             loadExtraPlugins: false,
-            persistManifestChanges: false);
+            persistManifestChanges: persistManifestChanges,
+            paths: paths,
+            dataDirectoryMap: dataDirectoryMap);
     }
+
+    internal void SeedDiscoveredPluginForTesting(string pluginId, IPlugin plugin)
+    {
+        lock (_sync)
+        {
+            var entry = GetOrCreateEntry(pluginId);
+            entry.Plugin = plugin;
+            entry.Info = entry.Info with { State = PluginState.Loaded };
+            entry.IsInitialized = false;
+        }
+    }
+
+    public PluginDataDirectoryMap DataDirectoryMap => _dataDirectoryMap;
+
+    internal static PluginLoader CreateManifestBackedForTesting(
+        string pluginsDirectory,
+        ApplicationPaths paths,
+        PluginDataDirectoryMap? dataDirectoryMap = null)
+        => new(pluginsDirectory, seedPlugins: null, loadExtraPlugins: false, persistManifestChanges: true, paths: paths, dataDirectoryMap: dataDirectoryMap);
 
     /// <summary>
     /// Creates a manifest-backed management loader without running desktop startup work.
@@ -181,26 +211,43 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
         lock (_sync)
         {
             toInitialize = _entries.Values
-                .Where(e => e.Info.State == PluginState.Loaded && e.Plugin is not null && !e.IsInitialized)
+                .Where(e => e.Plugin is not null && !e.IsInitialized
+                    && (e.Info.State == PluginState.Loaded
+                        || (e.Info.State == PluginState.Installed
+                            && !string.IsNullOrEmpty(e.Info.ErrorMessage)
+                            && e.Info.ErrorMessage.StartsWith("Plugin data migration failed:", StringComparison.Ordinal))))
                 .ToList();
         }
 
         foreach (var entry in toInitialize)
         {
             List<PluginInfo> eventsToFire = [];
+            var duringDataMigration = false;
 
             try
             {
+                var migration = entry.Plugin as IPluginDataMigration ?? entry.Metadata as IPluginDataMigration;
+                if (migration is not null && IsTrustedForDataMigration(entry.Info))
+                {
+                    duringDataMigration = true;
+                    await MigratePluginDataAsync(entry.Info.PluginId, migration);
+                    duringDataMigration = false;
+                }
                 await entry.Plugin!.InitializeAsync(services);
             }
             catch (Exception ex)
             {
+                var migrationFailed = duringDataMigration;
+                var phase = migrationFailed ? "Plugin data migration failed" : "Plugin initialization failed";
                 lock (_sync)
                 {
-                    var errInfo = entry.Info.WithState(PluginState.Error, $"Plugin initialization failed: {ex.Message}");
+                    var errInfo = entry.Info.WithState(PluginState.Error, $"{phase}: {ex.Message}");
                     var errEntry = GetOrCreateEntry(errInfo.PluginId);
                     errEntry.Info = errInfo;
-                    SavePluginManifest(errInfo);
+                    // 当前会话展示 Error；磁盘保持 Installed，确保下次启动仍会发现并重试迁移。
+                    SavePluginManifest(migrationFailed
+                        ? errInfo.WithState(PluginState.Installed, errInfo.ErrorMessage)
+                        : errInfo);
                     InvalidateSnapshot();
                     eventsToFire.Add(errInfo);
                 }
@@ -211,12 +258,89 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
             lock (_sync)
             {
                 entry.IsInitialized = true;
+                if (!string.IsNullOrEmpty(entry.Info.ErrorMessage))
+                {
+                    entry.Info = entry.Info.WithState(PluginState.Loaded, null);
+                    SavePluginManifest(entry.Info);
+                }
                 eventsToFire.Add(entry.Info);
             }
 
             FireEventsOutsideLock(eventsToFire);
         }
     }
+
+    private async Task MigratePluginDataAsync(string pluginId, IPluginDataMigration migration)
+    {
+        // 只写统一 DataRoot 下以 PluginId 命名的目录，不修改插件安装目录（包括外部开发路径）。
+        var paths = _paths ?? ApplicationPaths.Current;
+        var legacyDirectories = new ApplicationDataMigration(paths,
+            message => _logger.LogWarning("{MigrationMessage}", message))
+            .GetLegacyPluginDataDirectories(pluginId, migration.DataDirectoryName);
+        var runner = new PluginDataMigrationRunner(paths.DataRoot,
+            log: message => _logger.LogWarning("{MigrationMessage}", message));
+        await runner.MigrateAsync(pluginId, migration, legacyDirectories).ConfigureAwait(false);
+        var directoryName = PluginDataMigrationRunner.ValidateDirectoryName(migration.DataDirectoryName);
+        _dataDirectoryMap.Register(pluginId, directoryName);
+
+        lock (_sync)
+        {
+            if (_entries.TryGetValue(pluginId, out var entry))
+            {
+                var dataDirectory = PluginPathValidator.GetDirectChildPath(
+                    paths.DataRoot, directoryName, hostDataDirectory: true);
+                entry.Info = entry.Info with
+                {
+                    DataDirectory = dataDirectory,
+                    DataDirectoryName = directoryName
+                };
+                SavePluginManifest(entry.Info);
+            }
+        }
+    }
+
+    internal bool IsTrustedForDataMigration(PluginInfo pluginInfo)
+    {
+        if (string.IsNullOrWhiteSpace(pluginInfo.InstallPath)
+            || string.IsNullOrWhiteSpace(pluginInfo.AssemblyPath))
+            return false;
+
+        try
+        {
+            PluginPathValidator.ValidatePluginId(pluginInfo.PluginId);
+            var pluginsDirectory = Path.GetFullPath(_pluginsDirectory);
+            var installDirectory = Path.GetFullPath(pluginInfo.InstallPath);
+            var assemblyDirectory = Path.GetFullPath(Path.GetDirectoryName(pluginInfo.AssemblyPath)!);
+            PluginPathValidator.EnsureRegularPath(new DirectoryInfo(installDirectory));
+            if ((File.GetAttributes(pluginInfo.AssemblyPath) & FileAttributes.ReparsePoint) != 0)
+                return false;
+            return IsDirectChild(pluginsDirectory, installDirectory)
+                && PathsEqual(assemblyDirectory, installDirectory);
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or NotSupportedException)
+        {
+            _logger.LogWarning(ex, "Skipping data migration for plugin {PluginId} with untrusted or invalid paths.", pluginInfo.PluginId);
+            return false;
+        }
+    }
+
+    private static bool IsDirectChild(string parent, string candidate)
+    {
+        if (!PluginPathValidator.IsWithinDirectory(parent, candidate))
+            return false;
+        var relative = Path.GetRelativePath(Path.GetFullPath(parent), Path.GetFullPath(candidate));
+        return !string.IsNullOrEmpty(relative)
+            && relative != "."
+            && relative != ".."
+            && !relative.Contains(Path.DirectorySeparatorChar)
+            && !relative.Contains(Path.AltDirectorySeparatorChar);
+    }
+
+    private static bool PathsEqual(string left, string right) =>
+        string.Equals(
+            Path.TrimEndingDirectorySeparator(left),
+            Path.TrimEndingDirectorySeparator(right),
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
     /// <summary>
     /// 阶段3：调用每个已加载插件的 RegisterAsync()，
@@ -485,7 +609,7 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
                 pluginInfo = pluginInfo.WithMetadata(true);
             }
 
-            pluginInfo = pluginInfo.WithState(PluginState.Loaded);
+            pluginInfo = pluginInfo.WithState(PluginState.Loaded, null);
             entry.Info = pluginInfo;
             entry.IsInitialized = false;
             SavePluginManifest(pluginInfo);
@@ -550,29 +674,46 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
         if (discoveredPlugin == null) return result;
 
         List<PluginInfo> eventsToFire = [];
+        var duringDataMigration = false;
 
         try
         {
+            var migration = discoveredPlugin as IPluginDataMigration ?? result.Metadata as IPluginDataMigration;
+            if (migration is not null && IsTrustedForDataMigration(result.PluginInfo ?? pluginInfo))
+            {
+                duringDataMigration = true;
+                await MigratePluginDataAsync(pluginInfo.PluginId, migration).ConfigureAwait(false);
+                duringDataMigration = false;
+            }
             await discoveredPlugin.InitializeAsync(services ?? new ServiceCollection());
         }
         catch (Exception ex)
         {
+            var migrationFailed = duringDataMigration;
+            var phase = migrationFailed ? "Plugin data migration failed" : "Plugin initialization failed";
             lock (_sync)
             {
-                var errInfo = pluginInfo.WithState(PluginState.Error, $"Plugin initialization failed: {ex.Message}");
+                var errInfo = pluginInfo.WithState(PluginState.Error, $"{phase}: {ex.Message}");
                 UpdateEntry(errInfo);
-                SavePluginManifest(errInfo);
+                SavePluginManifest(migrationFailed
+                    ? errInfo.WithState(PluginState.Installed, errInfo.ErrorMessage)
+                    : errInfo);
                 InvalidateSnapshot();
                 eventsToFire.Add(errInfo);
             }
             FireEventsOutsideLock(eventsToFire);
-            return new PluginLoadResult { Success = false, ErrorMessage = $"Plugin initialization failed: {ex.Message}" };
+            return new PluginLoadResult { Success = false, ErrorMessage = $"{phase}: {ex.Message}" };
         }
 
         lock (_sync)
         {
             var entry = GetOrCreateEntry(pluginInfo.PluginId);
             entry.IsInitialized = true;
+            if (!string.IsNullOrEmpty(entry.Info.ErrorMessage))
+            {
+                entry.Info = entry.Info.WithState(PluginState.Loaded, null);
+                SavePluginManifest(entry.Info);
+            }
 
             return new PluginLoadResult { Success = true, Plugin = discoveredPlugin, Metadata = result.Metadata };
         }
@@ -1322,9 +1463,14 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
                     // PreserveDataOnUninstall 字段（暂未实现，TODO）。
                     if (!string.IsNullOrWhiteSpace(manifest.PluginId))
                     {
-                        var dataDir = Path.Combine(PluginDataDirectoryProvider.ResolveHostDataRoot(), manifest.PluginId);
+                        var directoryName = string.IsNullOrWhiteSpace(manifest.DataDirectoryName)
+                            ? manifest.PluginId
+                            : PluginDataMigrationRunner.ValidateDirectoryName(manifest.DataDirectoryName);
+                        var dataDir = PluginPathValidator.GetDirectChildPath(
+                            (_paths ?? ApplicationPaths.Current).DataRoot, directoryName, hostDataDirectory: true);
                         try
                         {
+                            AssertSafeDataDirectoryForDeletion(dataDir);
                             if (Directory.Exists(dataDir))
                             {
                                 Directory.Delete(dataDir, true);
@@ -1345,6 +1491,41 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
         }
     }
 
+    private void AssertSafeDataDirectoryForDeletion(string dataDir)
+    {
+        var paths = _paths ?? ApplicationPaths.Current;
+        var fullDataDir = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dataDir));
+        var dataRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(paths.DataRoot));
+        if (string.Equals(fullDataDir, dataRoot, PathComparison)
+            || !PluginPathValidator.IsDirectChildDirectory(dataRoot, fullDataDir))
+        {
+            throw new IOException($"Refusing to delete path outside a single plugin data directory: '{fullDataDir}'.");
+        }
+
+        var protectedPaths = new[]
+        {
+            paths.PluginsDirectory,
+            paths.LogsDirectory,
+            Path.Combine(dataRoot, "config"),
+            Path.Combine(dataRoot, "WebView2"),
+            Path.Combine(dataRoot, ".migration"),
+            paths.AppBaseDirectory
+        };
+        foreach (var protectedPath in protectedPaths)
+        {
+            if (string.IsNullOrWhiteSpace(protectedPath)) continue;
+            var fullProtected = Path.TrimEndingDirectorySeparator(Path.GetFullPath(protectedPath));
+            if (string.Equals(fullDataDir, fullProtected, PathComparison)
+                || PluginPathValidator.IsWithinDirectory(fullProtected, fullDataDir))
+            {
+                throw new IOException($"Refusing to delete protected host path '{fullDataDir}'.");
+            }
+        }
+    }
+
+    private static StringComparison PathComparison =>
+        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
     private void LoadAllPluginManifests()
     {
         if (!Directory.Exists(_pluginsDirectory)) return;
@@ -1362,9 +1543,13 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
 
                 var pluginInfo = ManifestToPluginInfo(manifest, pluginDir);
 
-                if (pluginInfo.State == PluginState.Loaded)
+                if (pluginInfo.State == PluginState.Loaded
+                    || (pluginInfo.State == PluginState.Error
+                        && !string.IsNullOrWhiteSpace(pluginInfo.ErrorMessage)
+                        && pluginInfo.ErrorMessage.StartsWith("Plugin data migration failed:", StringComparison.Ordinal)))
                 {
-                    pluginInfo = pluginInfo.WithState(PluginState.Installed);
+                    // Loaded 是上次进程未正常收尾的运行期状态；数据迁移 Error 也必须可在重启后重试。
+                    pluginInfo = pluginInfo.WithState(PluginState.Installed, pluginInfo.ErrorMessage);
                 }
 
                 // 为已安装插件补齐数据目录路径（首次迁移：旧版本可能在 AppContext.BaseDirectory 等位置有遗留数据，
@@ -1372,10 +1557,24 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
                 if (string.IsNullOrEmpty(pluginInfo.DataDirectory) &&
                     !string.IsNullOrWhiteSpace(pluginInfo.PluginId))
                 {
-                    var hostRoot = PluginDataDirectoryProvider.ResolveHostDataRoot();
-                    var dataDir = Path.Combine(hostRoot, pluginInfo.PluginId);
-                    Directory.CreateDirectory(dataDir);
-                    pluginInfo = pluginInfo.WithDataDirectory(dataDir);
+                    try
+                    {
+                        var hostRoot = (_paths ?? ApplicationPaths.Current).DataRoot;
+                        var directoryName = string.IsNullOrWhiteSpace(pluginInfo.DataDirectoryName)
+                            ? _dataDirectoryMap.GetDirectoryName(pluginInfo.PluginId)
+                            : PluginDataMigrationRunner.ValidateDirectoryName(pluginInfo.DataDirectoryName);
+                        _dataDirectoryMap.Register(pluginInfo.PluginId, directoryName);
+                        var dataDir = PluginPathValidator.GetDirectChildPath(hostRoot, directoryName, hostDataDirectory: true);
+                        Directory.CreateDirectory(dataDir);
+                        PluginPathValidator.EnsureRegularPath(new DirectoryInfo(dataDir));
+                        pluginInfo = pluginInfo.WithDataDirectory(dataDir);
+                    }
+                    catch (Exception ex)
+                    {
+                        pluginInfo = pluginInfo.WithState(
+                            PluginState.Installed,
+                            $"Plugin data migration failed: {ex.Message}");
+                    }
                 }
 
                 // 若本次是升级场景，回填旧 SchemaVersion（仅本次启动有效，不持久化到新 manifest）。
@@ -1415,6 +1614,8 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
             InstallPath = pluginDir,
             AssemblyPath = assemblyPath,
             State = Enum.TryParse<PluginState>(manifest.State, out var state) ? state : PluginState.Installed,
+            ErrorMessage = manifest.ErrorMessage,
+            DataDirectoryName = manifest.DataDirectoryName,
             InstallTime = manifest.InstallTime,
             IsBuiltIn = manifest.IsBuiltIn,
             HasMetadata = !string.IsNullOrEmpty(manifest.PluginId),
@@ -1457,6 +1658,8 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
     // supportedPlatforms）均由插件作者在 csproj 声明、构建期由 LYBox.Plugin.Shared.targets 生成，
     // 属于清单的权威信息源，宿主一律原样保留。
     private const string ManifestKeyState = "state";
+    private const string ManifestKeyErrorMessage = "errorMessage";
+    private const string ManifestKeyDataDirectoryName = "dataDirectoryName";
 
     private const string ManifestKeyInstallTime = "installTime";
 
@@ -1555,6 +1758,15 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
         }
 
         root[ManifestKeyState] = pluginInfo.State.ToString();
+        if (string.IsNullOrWhiteSpace(pluginInfo.ErrorMessage))
+            root.Remove(ManifestKeyErrorMessage);
+        else
+            root[ManifestKeyErrorMessage] = pluginInfo.ErrorMessage;
+
+        if (string.IsNullOrWhiteSpace(pluginInfo.DataDirectoryName))
+            root.Remove(ManifestKeyDataDirectoryName);
+        else
+            root[ManifestKeyDataDirectoryName] = pluginInfo.DataDirectoryName;
 
         // installTime / isBuiltIn 只在有正值时写：缺省（不存在 / false）本身就是合法语义，
         // 用空值覆盖会抹掉磁盘上的既有声明。
@@ -1632,6 +1844,8 @@ public sealed class PluginLoader : IPluginLoader, IDisposable
 
         // 宿主拥有的运行期键
         manifest[ManifestKeyState] = pluginInfo.State.ToString();
+        if (!string.IsNullOrWhiteSpace(pluginInfo.ErrorMessage))
+            manifest[ManifestKeyErrorMessage] = pluginInfo.ErrorMessage;
         if (pluginInfo.InstallTime is { } installTime)
         {
             manifest[ManifestKeyInstallTime] = JsonValue.Create(installTime);

@@ -321,7 +321,7 @@
 
             <!-- 右侧内容区：贴边铺满（页面自行负责内边距），首页由 Hero 头图 + 工具卡片网格组成 -->
             <Border Grid.Column="1" Classes="FluentMainContentSurface">
-                <Grid RowDefinitions="Auto,*">
+                <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
                     <!-- 面包屑导航（参考 DevToys）：首页 › 分组 › 当前页，仅层级页显示 -->
                     <ScrollViewer
                         IsVisible="{Binding ShowBreadcrumbs}"
@@ -364,6 +364,8 @@
                     </ScrollViewer>
                     <ContentControl
                         Grid.Row="1"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch"
                         Content="{Binding Content}"
                         IsEnabled="{Binding !IsPageLoading}">
                         <ContentControl.ContentTemplate>

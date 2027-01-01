@@ -57,7 +57,7 @@ public sealed class PluginManagementService : IPluginManagementService, IDisposa
     public static PluginManagementService CreateDetached(
         string? pluginsDirectory = null)
     {
-        var root = Path.GetFullPath(pluginsDirectory ?? Path.Combine(AppContext.BaseDirectory, "plugins"));
+        var root = Path.GetFullPath(pluginsDirectory ?? ApplicationPaths.Current.PluginsDirectory);
         var managedPlugins = PluginInventoryCatalog.ReadManagedPlugins(root);
         var externalPlugins = PluginInventoryCatalog.ReadExternalPlugins();
         var loader = PluginLoader.CreateManagement(managedPlugins.Values, root);

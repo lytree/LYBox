@@ -58,6 +58,9 @@ public sealed partial class Program
         // LaunchArgs 必须先于 HasArg/GetArgValue 消费者赋值（含下方的环境预处理）
         LaunchArgs = applicationArgs;
 
+        // 在任何插件清单、日志或数据库访问之前固定可写数据目录。
+        LYBox.Layout.Core.Services.ApplicationPaths.Initialize(Console.Error);
+
         // 极早期 dump：DI / logger 都还没起来前，把最关键的路径打到 stderr，
         // 这样即使后续初始化失败也能在 stderr 中看到环境上下文。
         DumpEarlyPaths(args);

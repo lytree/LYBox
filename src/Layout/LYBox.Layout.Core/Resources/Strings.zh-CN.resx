@@ -167,6 +167,16 @@
   <data name="HOME_RECENT_TOOLS" xml:space="preserve"><value>最近使用</value></data>
   <data name="HOME_CLEAR_FILTERS" xml:space="preserve"><value>清除筛选</value></data>
   <data name="HOME_TOOL_COUNT" xml:space="preserve"><value>{0} / {1} 个工具</value></data>
+  <data name="HOME_DESCRIPTION" xml:space="preserve"><value>常用工具汇聚一处，轻松发现、打开和管理扩展。</value></data>
+  <data name="HOME_ALL_TOOLS_TITLE" xml:space="preserve"><value>全部工具</value></data>
+  <data name="HOME_GROUP_COUNT" xml:space="preserve"><value>{0} 个工具</value></data>
+  <data name="HOME_NO_TOOLS_DESCRIPTION" xml:space="preserve"><value>安装插件即可添加第一批工具，安装后会自动显示在这里。</value></data>
+  <data name="HOME_NO_SEARCH_RESULTS_TITLE" xml:space="preserve"><value>没有匹配的工具</value></data>
+  <data name="HOME_NO_SEARCH_RESULTS_DESCRIPTION" xml:space="preserve"><value>请尝试其他工具名称、关键字或分类。</value></data>
+  <data name="HOME_FILTER_NO_RESULTS_TITLE" xml:space="preserve"><value>该分类暂无匹配工具</value></data>
+  <data name="HOME_FILTER_NO_RESULTS_DESCRIPTION" xml:space="preserve"><value>当前分类和筛选条件下没有工具，清除筛选后可查看全部工具。</value></data>
+  <data name="HOME_OPEN_PLUGIN_MANAGEMENT" xml:space="preserve"><value>前往插件管理</value></data>
+  <data name="HOME_DISCOVER_MORE" xml:space="preserve"><value>发现更多插件</value></data>
   <data name="WINDOW_TITLE" xml:space="preserve"><value>LYBox 桌面</value></data>
   <data name="SPLASH_STARTING" xml:space="preserve"><value>正在启动 Ursa 演示...</value></data>
   <data name="SPLASH_TITLE" xml:space="preserve"><value>主启动窗口</value></data>

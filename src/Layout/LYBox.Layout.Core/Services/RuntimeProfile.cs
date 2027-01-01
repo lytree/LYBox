@@ -32,8 +32,7 @@ public sealed class RuntimeProfile : IRuntimeProfile
         }
     }
 
-    public bool IsPortableMode
-        => !string.IsNullOrWhiteSpace(LYBoxEnv.Get(LYBoxEnv.DataRootKey));
+    public bool IsPortableMode => ApplicationPaths.Current.IsPortableMode;
 
     public bool IsSelfContained =>
         // AppContext.GetData("Microsoft.DotNet.AppContext.BootstrapContext") 在自包含发布时存在;

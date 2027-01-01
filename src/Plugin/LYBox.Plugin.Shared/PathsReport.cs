@@ -31,6 +31,10 @@ public static class PathsReport
     /// </summary>
     public static string ResolveHostDataRoot()
     {
+        if (AppContext.GetData(LYBoxEnv.HostDataRootAppContextKey) is string initializedRoot
+            && !string.IsNullOrWhiteSpace(initializedRoot))
+            return initializedRoot;
+
         var envOverride = LYBoxEnv.Get(LYBoxEnv.DataRootKey);
         if (!string.IsNullOrWhiteSpace(envOverride))
             return Path.GetFullPath(envOverride);
@@ -46,7 +50,10 @@ public static class PathsReport
 
     /// <summary>当前进程的宿主主日志目录(根于启动器目录)。</summary>
     public static string CurrentLogsDirectory
-        => Path.Combine(AppContext.BaseDirectory, WellKnownPaths.LogsSubDir);
+        => AppContext.GetData(LYBoxEnv.LogsDirectoryAppContextKey) is string initializedLogs
+            && !string.IsNullOrWhiteSpace(initializedLogs)
+            ? initializedLogs
+            : Path.Combine(AppContext.BaseDirectory, WellKnownPaths.LogsSubDir);
 
     /// <summary>
     /// 构造早期 dump 行(不写 IO,调用方按需输出到 stderr 或 Console)。

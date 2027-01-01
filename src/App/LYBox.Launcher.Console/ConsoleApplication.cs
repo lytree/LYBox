@@ -20,7 +20,8 @@ internal sealed class ConsoleApplication
         PluginManagementServiceFactory? createPluginManagementService = null,
         IAnsiConsole? errorConsole = null,
         TextWriter? standardOutput = null,
-        TextWriter? standardError = null)
+        TextWriter? standardError = null,
+        Action<Action<string>>? ensureDataMigration = null)
     {
         ArgumentNullException.ThrowIfNull(console);
 
@@ -32,7 +33,8 @@ internal sealed class ConsoleApplication
             startDesktop ?? DesktopLauncher.StartWithConsole,
             pluginsDirectory,
             createPluginHost ?? CreatePluginHostAsync,
-            createPluginManagementService ?? CreatePluginManagementService);
+            createPluginManagementService ?? CreatePluginManagementService,
+            ensureDataMigration);
     }
 
     public Task<int> RunAsync(string[] args)

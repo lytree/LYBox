@@ -24,6 +24,12 @@ public static class LYBoxEnv
     /// <summary>数据根目录覆盖(便携 / CI 场景)。详见 [PluginDataDirectoryProvider]。</summary>
     public const string DataRootKey = "LYBOX_DATA_ROOT";
 
+    /// <summary>已由宿主解析并固定的数据根 AppContext 键（供 Shared 的早期诊断读取）。</summary>
+    public const string HostDataRootAppContextKey = "LYBox.HostDataRoot";
+
+    /// <summary>已由宿主解析并固定的日志目录 AppContext 键。</summary>
+    public const string LogsDirectoryAppContextKey = "LYBox.LogsDirectory";
+
     /// <summary>宿主 WebHostService 监听端口(开发期固定)。</summary>
     public const string WebPortKey = "LYBOX_WEB_PORT";
 

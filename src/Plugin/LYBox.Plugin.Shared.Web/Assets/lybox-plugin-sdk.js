@@ -83,6 +83,9 @@ export async function lyboxInvoke(method, payload, options) {
   if (lybox && typeof lybox.invoke === "function") {
     return await lybox.invoke(method, payload ?? null, options);
   }
+  if (lybox && typeof lybox.rpcWithOptions === "function") {
+    return await lybox.rpcWithOptions(method, [payload ?? null], options);
+  }
   if (lybox && typeof lybox.rpc === "function") {
     return await withInvokeOptions(lybox.rpc(method, payload ?? null), options);
   }

@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Security.Cryptography;
 using System.Text.Json;
 using LYBox.Plugin.Shared.Rpc;
 using Microsoft.AspNetCore.Builder;
@@ -40,10 +39,9 @@ public sealed class WebHostService : IAsyncDisposable
     private WebApplication? _app;
     private readonly ConcurrentDictionary<string, string> _pluginRoots = new();
     private readonly PluginRpcDispatcher _rpcDispatcher = new();
-    private readonly ConcurrentDictionary<string, WebSession> _sessions = new(StringComparer.Ordinal);
+    private readonly WebSessionRegistry _sessions;
     private readonly SseEventPusher _ssePusher = new();
     private readonly FileExtensionContentTypeProvider _contentTypeProvider = new();
-    private readonly IReadOnlyList<Uri> _allowedOrigins;
     private readonly int? _requestedPort;
     private readonly Dictionary<string, FileSystemWatcher> _devWatchers = new();
     private readonly Dictionary<string, System.Threading.Timer> _reloadTimers = new();
@@ -58,7 +56,7 @@ public sealed class WebHostService : IAsyncDisposable
     /// <param name="allowedOrigins">可选来源白名单。为空时回退到 <see cref="BaseUrl"/> 单一来源（P7）。</param>
     public WebHostService(IReadOnlyList<Uri>? allowedOrigins = null)
     {
-        _allowedOrigins = allowedOrigins ?? Array.Empty<Uri>();
+        _sessions = new WebSessionRegistry(allowedOrigins);
     }
 
     /// <summary>
@@ -67,7 +65,7 @@ public sealed class WebHostService : IAsyncDisposable
     internal WebHostService(int requestedPort)
     {
         _requestedPort = requestedPort;
-        _allowedOrigins = Array.Empty<Uri>();
+        _sessions = new WebSessionRegistry();
     }
 
     /// <summary>当前监听端口。0 表示尚未启动。</summary>
@@ -107,24 +105,23 @@ public sealed class WebHostService : IAsyncDisposable
         _rpcDispatcher.RegisterLegacy(pluginId, name, handler);
     }
 
-    /// <summary>为一个可信 WebView 文档创建短期会话。会话只允许访问指定插件的 RPC 与 SSE。</summary>
-    public string CreateSession(string pluginId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
-        var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
-            .TrimEnd('=')
-            .Replace('+', '-')
-            .Replace('/', '_');
-        _sessions[token] = new WebSession(pluginId);
-        return token;
-    }
+    /// <summary>为一个可信 WebView 文档创建默认 8 小时会话。会话只允许访问指定插件的 RPC 与 SSE。</summary>
+    public string CreateSession(string pluginId) => _sessions.CreateSession(pluginId);
+
+    /// <summary>创建带页面、Origin、文档生命周期或自定义有效期约束的会话。</summary>
+    public string CreateSession(
+        string pluginId,
+        string? pageId = null,
+        IEnumerable<string>? allowedOrigins = null,
+        CancellationToken lifetime = default,
+        TimeSpan? expires = null) =>
+        _sessions.CreateSession(pluginId, pageId, allowedOrigins, lifetime, expires);
 
     /// <summary>撤销 WebView 文档会话。控件卸载或重建后旧页面不能继续访问宿主。</summary>
-    public void RevokeSession(string? token)
-    {
-        if (!string.IsNullOrEmpty(token) && _sessions.TryRemove(token, out var session))
-            session.Dispose();
-    }
+    public void RevokeSession(string? token) => _sessions.RevokeSession(token);
+
+    /// <summary>撤销指定插件的全部会话（插件停用、重载或批量清理时使用）。</summary>
+    public int RevokePluginSessions(string pluginId) => _sessions.RevokePluginSessions(pluginId);
 
     /// <summary>获取所有已注册 RPC 命令名（供调试面板展示）。</summary>
     public IReadOnlyCollection<string> GetRegisteredRpcCommands() =>
@@ -609,25 +606,17 @@ public sealed class WebHostService : IAsyncDisposable
         if (allowQueryToken && string.IsNullOrEmpty(token))
             token = context.Request.Query["session"].FirstOrDefault();
 
-        if (string.IsNullOrEmpty(token)
-            || !_sessions.TryGetValue(token, out var authorizedSession)
-            || !string.Equals(authorizedSession.PluginId, pluginId, StringComparison.Ordinal)
-            || authorizedSession.CancellationToken.IsCancellationRequested)
-            return false;
-        session = authorizedSession;
-
         var origin = context.Request.Headers.Origin.FirstOrDefault();
         if (string.IsNullOrEmpty(origin))
-            return true;
+            origin = null;
 
-        // 来源白名单：显式注入的 AllowedOrigins（如开发代理）优先；否则回退到自身 BaseUrl（P7 默认）。
-        foreach (var allowed in _allowedOrigins)
-        {
-            if (string.Equals(origin.TrimEnd('/'), allowed.GetLeftPart(UriPartial.Authority).TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
-                return true;
-        }
-
-        return string.Equals(origin.TrimEnd('/'), BaseUrl, StringComparison.OrdinalIgnoreCase);
+        // 无 Origin 的原生请求只依赖 token；带 Origin 时先解析 URI，再比较 scheme/host/port。
+        return _sessions.Validate(
+            token ?? string.Empty,
+            pluginId,
+            origin,
+            new Uri(BaseUrl),
+            out session);
     }
 
     /// <summary>
@@ -638,9 +627,7 @@ public sealed class WebHostService : IAsyncDisposable
     public async ValueTask EnsureStoppedAsync()
     {
         await DisposeAppAsync().ConfigureAwait(false);
-        foreach (var session in _sessions.Values)
-            session.Dispose();
-        _sessions.Clear();
+        _sessions.RevokeAllSessions();
         _ssePusher.Clear();
         Port = 0;
 
@@ -678,7 +665,11 @@ public sealed class WebHostService : IAsyncDisposable
     }
 
     /// <inheritdoc />
-    public ValueTask DisposeAsync() => EnsureStoppedAsync();
+    public async ValueTask DisposeAsync()
+    {
+        await EnsureStoppedAsync().ConfigureAwait(false);
+        _sessions.Dispose();
+    }
 
     private static int ExtractPort(string? url)
     {
@@ -713,21 +704,6 @@ public sealed class WebHostService : IAsyncDisposable
         PluginRpcErrorCodes.Busy => StatusCodes.Status429TooManyRequests,
         _ => StatusCodes.Status500InternalServerError,
     };
-}
-
-internal sealed class WebSession(string pluginId) : IDisposable
-{
-    private readonly CancellationTokenSource _lifetime = new();
-
-    public string PluginId { get; } = pluginId;
-
-    public CancellationToken CancellationToken => _lifetime.Token;
-
-    public void Dispose()
-    {
-        _lifetime.Cancel();
-        _lifetime.Dispose();
-    }
 }
 
 /// <summary>POST /__rpc 请求体。callbackId 在浏览器模式下由 ipc.js 内部使用，HTTP 响应直接返回 result。</summary>
