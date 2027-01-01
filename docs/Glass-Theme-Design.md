@@ -93,10 +93,13 @@
 | Token | 旧值（DevToys 紫） | 新值 |
 |---|---|---|
 | `FluentHeroBackgroundBrush` | `#805B2A86` 纯色 | **对角渐变**：`#8F8B7CFF`（紫）→ `#557C5CFC`（深紫）→ `#2E7AD4FF`（淡青） |
-| `FluentHeroDecorationBrush` | `#1A9AECFE` | `#26FFFFFF`（白色玻璃系装饰） |
-| `FluentHeroGlowBrush`（新增） | — | 径向渐隐辉光：`#598B7CFF` → 透明 |
+| `FluentHeroDecorationBrush` | `#1A9AECFE` | `#26FFFFFF`（白色玻璃系装饰，兜底保留） |
+| `FluentHeroGlowBrush` | — | 径向渐隐辉光：`#598B7CFF` → 透明 |
+| `FluentHeroGlassRingBrush` | — | **渐变描边**：`#709B8CFF`（亮紫）→ `#4D7AD4FF`（青） |
+| `FluentHeroGlassDotBrush` | — | **径向玻璃珠**：`#66FFFFFF`（高光）→ `#4D9B8CFF` → `#2E7C5CFC` |
+| `FluentHeroGlowAltBrush` | — | 径向青色副辉光：`#4D7AD4FF` → 透明 |
 
-装饰层（IntroductionDemo）：辉光球（340px 径向渐隐）+ 右上大圆环 + 右下实心圆 + 左下小圆环。
+装饰层（IntroductionDemo，全部渐变玻璃）：紫色辉光球（340px）+ 青色副辉光（右下 260px）+ 渐变描边大圆环（右上）+ 径向玻璃圆珠（右中）+ 渐变描边小圆环（左下）。
 
 ## 4. 浅色主题配色对照
 
@@ -157,8 +160,11 @@
 | Token | 旧值（DevToys 绿紫） | 新值 |
 |---|---|---|
 | `FluentHeroBackgroundBrush` | `#598300FF` 纯色 | **对角渐变**：`#597C5CFC`（紫）→ `#336B4DF0`（深紫）→ `#267AD4FF`（淡青），低透明度保证墨蓝文字可读 |
-| `FluentHeroDecorationBrush` | `#0F8300FF` | `#3DFFFFFF`（白色玻璃系装饰） |
-| `FluentHeroGlowBrush`（新增） | — | 径向渐隐辉光：`#4D7C5CFC` → 透明 |
+| `FluentHeroDecorationBrush` | `#0F8300FF` | `#3DFFFFFF`（白色玻璃系装饰，兜底保留） |
+| `FluentHeroGlowBrush` | — | 径向渐隐辉光：`#4D7C5CFC` → 透明 |
+| `FluentHeroGlassRingBrush` | — | **渐变描边**：`#5E7C5CFC`（紫）→ `#407AD4FF`（青） |
+| `FluentHeroGlassDotBrush` | — | **径向玻璃珠**：`#8CFFFFFF`（高光）→ `#5E9B8CFF` → `#337C5CFC` |
+| `FluentHeroGlowAltBrush` | — | 径向青色副辉光：`#337AD4FF` → 透明 |
 
 Hero 文字维持墨蓝 `#1A2233` 系。
 | Hero 文字 | 黑色系 | 墨蓝 `#1A2233` 系 |
@@ -204,6 +210,6 @@ dotnet run --project src/App/LYBox.Launcher.Desktop
 
 ## 8. 后续可选项
 
-- ~~首页 Hero 头图对齐 MiHomeHub 渐变玻璃横幅~~ **已实施**：对角紫青渐变底 + 辉光球 + 白色玻璃圆环装饰（`FluentHeroGlowBrush` 为新增 token）
+- ~~首页 Hero 头图对齐 MiHomeHub 渐变玻璃横幅~~ **已实施**：对角紫青渐变底 + 渐变玻璃装饰层（渐变描边圆环 / 径向玻璃圆珠 / 紫青双辉光，token：`FluentHeroGlassRingBrush` / `FluentHeroGlassDotBrush` / `FluentHeroGlowBrush` / `FluentHeroGlowAltBrush`）
 - 场景卡悬停浮起（translate + shadow transition）、抽屉右侧滑入等交互可后续补充
 - MiHomeHub 的「卡片阴影强度可调」设置项可考虑移植（CardBrush/投影 token 已集中在两个主题文件，易于做运行时替换）

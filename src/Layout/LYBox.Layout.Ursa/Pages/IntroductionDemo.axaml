@@ -111,8 +111,8 @@
     <Grid RowDefinitions="Auto,*">
         <Border Grid.Row="0" Classes="FluentHeroBanner">
             <Grid>
-                <!-- 装饰层：辉光球（径向渐隐）+ 右上大圆环 + 右下实心圆 + 左下小圆环，
-                     玻璃横幅的渐变底之上叠低透装饰，不参与命中测试 -->
+                <!-- 装饰层（渐变玻璃）：紫辉光球 + 青副辉光 + 渐变描边大/小圆环 + 径向玻璃圆珠，
+                     装饰笔刷随主题渐变，玻璃横幅底色之上叠出层次，全部不参与命中测试 -->
                 <Canvas IsHitTestVisible="False">
                     <Ellipse
                         Width="340" Height="340"
@@ -120,17 +120,21 @@
                         Fill="{DynamicResource FluentHeroGlowBrush}" />
                     <Ellipse
                         Width="260" Height="260"
+                        Canvas.Right="-70" Canvas.Bottom="-90"
+                        Fill="{DynamicResource FluentHeroGlowAltBrush}" />
+                    <Ellipse
+                        Width="260" Height="260"
                         Canvas.Right="-52" Canvas.Top="-84"
-                        Stroke="{DynamicResource FluentHeroDecorationBrush}"
+                        Stroke="{DynamicResource FluentHeroGlassRingBrush}"
                         StrokeThickness="28" />
                     <Ellipse
                         Width="112" Height="112"
                         Canvas.Right="148" Canvas.Top="124"
-                        Fill="{DynamicResource FluentHeroDecorationBrush}" />
+                        Fill="{DynamicResource FluentHeroGlassDotBrush}" />
                     <Ellipse
                         Width="72" Height="72"
                         Canvas.Left="56" Canvas.Bottom="-30"
-                        Stroke="{DynamicResource FluentHeroDecorationBrush}"
+                        Stroke="{DynamicResource FluentHeroGlassRingBrush}"
                         StrokeThickness="12" />
                 </Canvas>
                 <StackPanel VerticalAlignment="Center" Spacing="8">

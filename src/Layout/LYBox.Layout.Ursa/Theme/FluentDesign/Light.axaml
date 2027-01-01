@@ -178,6 +178,20 @@
         <GradientStop Offset="0" Color="#4D7C5CFC" />
         <GradientStop Offset="1" Color="#007C5CFC" />
     </RadialGradientBrush>
+    <!-- 玻璃装饰三件套：渐变圆环描边 / 径向玻璃圆珠 / 青色副辉光 -->
+    <LinearGradientBrush x:Key="FluentHeroGlassRingBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#5E7C5CFC" />
+        <GradientStop Offset="1" Color="#407AD4FF" />
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="FluentHeroGlassDotBrush">
+        <GradientStop Offset="0" Color="#8CFFFFFF" />
+        <GradientStop Offset="0.55" Color="#5E9B8CFF" />
+        <GradientStop Offset="1" Color="#337C5CFC" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="FluentHeroGlowAltBrush">
+        <GradientStop Offset="0" Color="#337AD4FF" />
+        <GradientStop Offset="1" Color="#007AD4FF" />
+    </RadialGradientBrush>
     <SolidColorBrush x:Key="FluentHeroTextPrimaryBrush" Color="#1A2233" />
     <SolidColorBrush x:Key="FluentHeroTextSecondaryBrush" Color="#991A2233" />
     <SolidColorBrush x:Key="FluentHeroTextTertiaryBrush" Color="#721A2233" />
