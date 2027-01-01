@@ -210,6 +210,21 @@ Hero 文字维持墨蓝 `#1A2233` 系。
 
 `FluentIconSurfaceBrush` token 保留但不再被引用（可后续清理）。
 
+### 6.4 第二轮全量排查补齐（含 Setter 写法与插件视图）
+
+首轮排查只匹配了内联 `CornerRadius="8"` 写法，第二轮补扫 Setter 写法（`Property="CornerRadius"`）与 `Layout.Ursa` 之外的插件视图（`src/Plugin/`），补齐：
+
+| 位置 | 旧 | 新 |
+|---|---|---|
+| Web 插件根 Border `WebPluginView`（`src/Plugin/.../Web/`） | 方角 + 1px 描边，贴满 16px 圆角内容面板时四角戳出 | 圆角 15（内容面板 16 − 1px 描边的内缘）+ `ClipToBounds` |
+| 顶部导航 `FluentTopNavigation` | hover 项 / 「更多」/ 溢出菜单项圆角 4；溢出浮层圆角 8 + 硬编码黑投影 `#29000000` | hover 项等 8；浮层 12 + `FluentPaneBoxShadow` token |
+| 命令条 `FluentCommandBar` | 同上（4 / 8 + 硬编码投影） | 同上（8 / 12 + token） |
+| 导航演示 `DemoCard`（FluentNavigationDemo 页内样式） | 圆角 8 | 12 |
+| 工具状态徽章 `Badge.ToolStatus`（首页） | 圆角 4 | 6 |
+| Web 插件开发工具栏模式徽章 | 圆角 4 | 6 |
+
+排查确认无遗漏的文件：`UILoggerPanel`（走 `CardBorder` 主题自动继承）、`SingleView`、`TitleBarRightContent`、`SettingsPage`（透明投影为占位设计）。启动屏墨蓝投影 `#220F172A` 为上一轮新值，保留。
+
 ## 7. 验证与预览
 
 ```powershell
