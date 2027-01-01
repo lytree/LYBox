@@ -38,6 +38,7 @@
 | [Plugin-Implementation-Analysis.md](Plugin-Implementation-Analysis.md) | 宿主 / SDK / 插件侧当前实现现状、强制约束（热加载禁用、原生资源释放、Web 插件契约、SDK 兼容性） |
 | [Plugin-SDK-Optimization-Analysis.md](Plugin-SDK-Optimization-Analysis.md) | SDK 4 个包的边界与职责、简化原则、目录结构、关键依赖版本表 |
 | [WebHost-Optimization-Design.md](WebHost-Optimization-Design.md) | WebHost 优化设计方案（**设计中，未实施** —— 含破坏性变更 BC-1~BC-7、五阶段规划 S1~S5） |
+| [Glass-Theme-Design.md](Glass-Theme-Design.md) | 玻璃拟态主题设计与配色对照（参考 MiHomeHub；深浅双主题旧值→新值全量对照表、圆角台阶、内容区浮起布局、兼容性说明） |
 
 > 三者分工：
 > - **Implementation-Analysis**：**当前实现**是什么（与代码同步）
