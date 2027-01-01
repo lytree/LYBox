@@ -88,12 +88,15 @@
 | `FluentShellContentBoxShadow` | 无影 | `0 2 8 0 #0D0F172A` |
 | `FluentColorShadow` | 无影 | 同 CardBoxShadow |
 
-### 3.6 首页 Hero
+### 3.6 首页 Hero（渐变玻璃横幅）
 
 | Token | 旧值（DevToys 紫） | 新值 |
 |---|---|---|
-| `FluentHeroBackgroundBrush` | `#805B2A86` | `#668B7CFF` |
-| `FluentHeroDecorationBrush` | `#1A9AECFE` | `#1A9B8CFF` |
+| `FluentHeroBackgroundBrush` | `#805B2A86` 纯色 | **对角渐变**：`#8F8B7CFF`（紫）→ `#557C5CFC`（深紫）→ `#2E7AD4FF`（淡青） |
+| `FluentHeroDecorationBrush` | `#1A9AECFE` | `#26FFFFFF`（白色玻璃系装饰） |
+| `FluentHeroGlowBrush`（新增） | — | 径向渐隐辉光：`#598B7CFF` → 透明 |
+
+装饰层（IntroductionDemo）：辉光球（340px 径向渐隐）+ 右上大圆环 + 右下实心圆 + 左下小圆环。
 
 ## 4. 浅色主题配色对照
 
@@ -149,12 +152,15 @@
 | `FluentPaneBoxShadow` | 无影 | `0 2 4 0 #140F172A, 0 4 10 0 #1C0F172A` |
 | `FluentShellContentBoxShadow` | 无影 | `0 2 8 0 #0A0F172A` |
 
-### 4.6 首页 Hero
+### 4.6 首页 Hero（渐变玻璃横幅）
 
 | Token | 旧值（DevToys 绿紫） | 新值 |
 |---|---|---|
-| `FluentHeroBackgroundBrush` | `#598300FF` | `#407C5CFC` |
-| `FluentHeroDecorationBrush` | `#0F8300FF` | `#0F7C5CFC` |
+| `FluentHeroBackgroundBrush` | `#598300FF` 纯色 | **对角渐变**：`#597C5CFC`（紫）→ `#336B4DF0`（深紫）→ `#267AD4FF`（淡青），低透明度保证墨蓝文字可读 |
+| `FluentHeroDecorationBrush` | `#0F8300FF` | `#3DFFFFFF`（白色玻璃系装饰） |
+| `FluentHeroGlowBrush`（新增） | — | 径向渐隐辉光：`#4D7C5CFC` → 透明 |
+
+Hero 文字维持墨蓝 `#1A2233` 系。
 | Hero 文字 | 黑色系 | 墨蓝 `#1A2233` 系 |
 
 > 语义色（Success / Warning / Danger）：深色换为 MiHomeHub 语义色（绿 `#5EC98A` / 橙 `#FFC46B` / 红 `#FF8A99`），浅色保留 WinUI 语义色但软底改冷纸色调。
@@ -198,6 +204,6 @@ dotnet run --project src/App/LYBox.Launcher.Desktop
 
 ## 8. 后续可选项
 
-- 首页 Hero 头图可进一步对齐 MiHomeHub 的渐变玻璃横幅
+- ~~首页 Hero 头图对齐 MiHomeHub 渐变玻璃横幅~~ **已实施**：对角紫青渐变底 + 辉光球 + 白色玻璃圆环装饰（`FluentHeroGlowBrush` 为新增 token）
 - 场景卡悬停浮起（translate + shadow transition）、抽屉右侧滑入等交互可后续补充
 - MiHomeHub 的「卡片阴影强度可调」设置项可考虑移植（CardBrush/投影 token 已集中在两个主题文件，易于做运行时替换）

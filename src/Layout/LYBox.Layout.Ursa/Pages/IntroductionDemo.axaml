@@ -111,8 +111,13 @@
     <Grid RowDefinitions="Auto,*">
         <Border Grid.Row="0" Classes="FluentHeroBanner">
             <Grid>
-                <!-- 装饰圆环：DevToys Hero 背景右上大圆环 + 右下实心圆，不参与命中测试 -->
+                <!-- 装饰层：辉光球（径向渐隐）+ 右上大圆环 + 右下实心圆 + 左下小圆环，
+                     玻璃横幅的渐变底之上叠低透装饰，不参与命中测试 -->
                 <Canvas IsHitTestVisible="False">
+                    <Ellipse
+                        Width="340" Height="340"
+                        Canvas.Left="140" Canvas.Top="-150"
+                        Fill="{DynamicResource FluentHeroGlowBrush}" />
                     <Ellipse
                         Width="260" Height="260"
                         Canvas.Right="-52" Canvas.Top="-84"
@@ -122,6 +127,11 @@
                         Width="112" Height="112"
                         Canvas.Right="148" Canvas.Top="124"
                         Fill="{DynamicResource FluentHeroDecorationBrush}" />
+                    <Ellipse
+                        Width="72" Height="72"
+                        Canvas.Left="56" Canvas.Bottom="-30"
+                        Stroke="{DynamicResource FluentHeroDecorationBrush}"
+                        StrokeThickness="12" />
                 </Canvas>
                 <StackPanel VerticalAlignment="Center" Spacing="8">
                     <TextBlock Classes="FluentHeroTitle" Text="{Binding WelcomeTitle}" />

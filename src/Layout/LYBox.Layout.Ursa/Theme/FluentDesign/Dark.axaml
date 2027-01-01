@@ -168,9 +168,17 @@
     <BoxShadows x:Key="FluentCardBoxShadow">0 1 2 0 #050F172A, 0 5 16 0 #080F172A</BoxShadows>
     <BoxShadows x:Key="FluentCardPointeroverBoxShadow">0 3 8 0 #0D0F172A, 0 10 24 0 #140F172A</BoxShadows>
 
-    <!-- ===== 主机表面：首页 Hero 配色（品牌紫底） ===== -->
-    <SolidColorBrush x:Key="FluentHeroBackgroundBrush" Color="#668B7CFF" />
-    <SolidColorBrush x:Key="FluentHeroDecorationBrush" Color="#1A9B8CFF" />
+    <!-- ===== 主机表面：首页 Hero 配色（品牌紫对角渐变玻璃横幅 + 白色玻璃装饰） ===== -->
+    <LinearGradientBrush x:Key="FluentHeroBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#8F8B7CFF" />
+        <GradientStop Offset="0.55" Color="#557C5CFC" />
+        <GradientStop Offset="1" Color="#2E7AD4FF" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="FluentHeroDecorationBrush" Color="#26FFFFFF" />
+    <RadialGradientBrush x:Key="FluentHeroGlowBrush">
+        <GradientStop Offset="0" Color="#598B7CFF" />
+        <GradientStop Offset="1" Color="#008B7CFF" />
+    </RadialGradientBrush>
     <SolidColorBrush x:Key="FluentHeroTextPrimaryBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="FluentHeroTextSecondaryBrush" Color="#C4FFFFFF" />
     <SolidColorBrush x:Key="FluentHeroTextTertiaryBrush" Color="#87FFFFFF" />
